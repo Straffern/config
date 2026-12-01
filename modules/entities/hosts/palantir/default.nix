@@ -27,6 +27,7 @@
       den.aspects.services.tern-remote
       den.aspects.services.rex
       den.aspects.services.romm
+      den.aspects.services.agent-host
       den.aspects.virtualization.podman
       den.aspects.platform.nix-ld
       den.aspects.platform.nh
@@ -112,6 +113,22 @@
           ROBOMP_MAX_CONCURRENCY = 2;
           ROBOMP_PR_REVIEW_ENABLED = false;
           ROBOMP_QUESTION_AUTOCLOSE_ENABLED = false;
+        };
+      };
+      services.agentHost = {
+        enable = true;
+        profile = "compact-server";
+        users = ["alex"];
+        resilientUserUnits = ["tern-remote"];
+        cacheReclaim.roots = [
+          "/var/lib/agent-host/workspaces"
+          "/home/alex/.t3/worktrees"
+          "/home/alex/.local/share/omp/wt"
+        ];
+        workspaces.sandbox = {
+          subnetIndex = 1;
+          networkMode = "nat";
+          hostOwner = "alex";
         };
       };
     };

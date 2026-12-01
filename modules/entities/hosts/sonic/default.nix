@@ -63,6 +63,7 @@
       den.aspects.services.tailscale
       den.aspects.services.rex
       den.aspects.services.omniroute
+      den.aspects.services.agent-host
       den.aspects.network.wireguard
       den.aspects.virtualization.kvm
       den.aspects.hardware.hidraw
@@ -140,6 +141,21 @@
         {config.facter.reportPath = ./_/facter.json;}
       ];
       system.stateVersion = "26.05";
+      services.agentHost = {
+        enable = true;
+        profile = "workstation";
+        users = ["alex"];
+        cacheReclaim.roots = [
+          "/var/lib/agent-host/workspaces"
+          "/home/alex/.t3/worktrees"
+          "/home/alex/.local/share/omp/wt"
+        ];
+        workspaces.sandbox = {
+          subnetIndex = 1;
+          networkMode = "nat";
+          hostOwner = "alex";
+        };
+      };
     };
   };
 }

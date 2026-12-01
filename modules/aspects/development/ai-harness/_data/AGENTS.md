@@ -39,3 +39,8 @@ Additionally with jj:
   ```
 
   It checks each commit out into `.jj/run/`, not into your working copy. It creates zero jj operations, doesn't make sibling workspaces stale, keeps gitignored build dirs (e.g. `_build`) between commits so builds are incremental, and stops at the first failing revision. Never add `--ignore-errors`, because then it always exits 0.
+
+When `agent-run` and `check-slot` are on `PATH`:
+
+* Wrap heavy Elixir, JS/Vue, or Nix builds/tests in `agent-run -- check-slot --pool <elixir|js|nix> -- <cmd>` (including inside `jj run`) so OOMs exit `137` instead of killing the agent and parallel agents do not thrash the host.
+* Place throwaway scratch files in `/var/tmp/agent-scratch` (auto-reaped after 48h).
