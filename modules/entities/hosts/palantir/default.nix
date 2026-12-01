@@ -28,6 +28,7 @@
       den.aspects.services.rex
       den.aspects.services.romm
       den.aspects.services.agent-host
+      den.aspects.services.orb
       den.aspects.virtualization.podman
       den.aspects.platform.nix-ld
       den.aspects.platform.nh
@@ -130,6 +131,11 @@
           networkMode = "nat";
           hostOwner = "alex";
         };
+      };
+      services.orb.core = {
+        # Off until secrets/hosts/palantir-orb.yaml exists with orb_dashboard_password and orb_jwt_secret.
+        enable = false;
+        secrets.sopsFile = ../../../../secrets/hosts/palantir-orb.yaml;
       };
     };
   };

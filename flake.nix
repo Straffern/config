@@ -84,6 +84,10 @@
     nixpkgs-lib.url = "github:nix-community/nixpkgs.lib";
     noctalia.url = "github:noctalia-dev/noctalia/cachix";
     noctalia-greeter.url = "github:noctalia-dev/noctalia-greeter";
+    orb = {
+      url = "github:Th0rgal/orb";
+      inputs.nixpkgs.follows = "unstable";
+    };
     quickshell = {
       url = "github:quickshell-mirror/quickshell/v0.3.2";
       inputs.nixpkgs.follows = "unstable";

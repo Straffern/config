@@ -64,6 +64,7 @@
       den.aspects.services.rex
       den.aspects.services.omniroute
       den.aspects.services.agent-host
+      den.aspects.services.orb
       den.aspects.network.wireguard
       den.aspects.virtualization.kvm
       den.aspects.hardware.hidraw
@@ -156,6 +157,8 @@
           hostOwner = "alex";
         };
       };
+      # Set true when you want the Orb Linux desktop client (builds Lean 4 + WebKit/GTK UI from source).
+      services.orb.desktop.enable = false;
     };
   };
 }

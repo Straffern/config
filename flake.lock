@@ -1433,6 +1433,26 @@
         "type": "github"
       }
     },
+    "orb": {
+      "inputs": {
+        "nixpkgs": [
+          "unstable"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795900823,
+        "narHash": "sha256-JyREvWV2RAVT99GftHvsU42ZMl0WNKULKTAY4mDE7Xo=",
+        "owner": "Th0rgal",
+        "repo": "orb",
+        "rev": "4b26fa6eee9e18e386940c6bcd4a603c46cec556",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Th0rgal",
+        "repo": "orb",
+        "type": "github"
+      }
+    },
     "quickshell": {
       "inputs": {
         "nixpkgs": [
@@ -1518,6 +1538,7 @@
         "nixpkgs-lib": "nixpkgs-lib_3",
         "noctalia": "noctalia",
         "noctalia-greeter": "noctalia-greeter",
+        "orb": "orb",
         "quickshell": "quickshell",
         "quickshell-overview": "quickshell-overview",
         "rex": "rex",
