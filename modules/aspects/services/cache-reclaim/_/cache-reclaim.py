@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Safe, dry-run-first reclamation of reconstructible build caches in idle agent workspaces.
+"""Safe, dry-run-first reclamation of reconstructible build caches in idle workspaces.
 
 Safety invariants (inspired by Th0rgal/orb's reclaim_worker_build_caches.py):
 - Never deletes source files, .git/.jj repositories, logs, or active workspaces.
@@ -376,7 +376,7 @@ def reclaim_roots(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Safe, dry-run-first build cache reclaimer for idle agent workspaces."
+        description="Safe, dry-run-first build cache reclaimer for idle workspaces."
     )
     parser.add_argument("--root", action="append", default=[], help="Workspace root to scan (repeatable)")
     parser.add_argument(

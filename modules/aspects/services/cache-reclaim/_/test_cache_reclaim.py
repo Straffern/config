@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unit tests for agent-host cache-reclaim.py."""
+"""Unit tests for cache-reclaim.py."""
 
 from __future__ import annotations
 
