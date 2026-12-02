@@ -12,9 +12,12 @@ configuration interface.
 - `aspects/platform/`, `security/`, `hardware/`, and `network/` — system
   foundations.
 - `aspects/profiles/` — thin composition aspects: `common`, `desktop`,
-  `server`, `development`, `development-core`, `gaming`, and `kubernetes`.
+  `server`, `development`, `development-core`, `gaming`, `kubernetes`, and
+  `standalone-server`.
 - `aspects/services/` — service aspects.
 - `entities/hosts/` — `frostmourne`, `palantir`, and `sonic` host entities.
+- `entities/homes/` — standalone Home Manager homes (`alex@server`, `alex@gronkilous`),
+  all built from `profiles.standalone-server`.
 - `_` directories — subordinate expressions/assets owned by their parent
   aspect; they have no independent export semantics.
 
@@ -24,6 +27,7 @@ configuration interface.
 | --- | --- |
 | Add a capability | `modules/aspects/<concern>/` |
 | Add a host | `modules/entities/hosts/` |
+| Add a standalone home | `modules/entities/homes/` |
 | Add integrated Alex configuration | the Palantir or Sonic host entity |
 | Add a profile | `modules/aspects/profiles/` |
 | Add a colocated package | the owning aspect's `_package/` |
@@ -40,7 +44,10 @@ Use ordinary `pkgs.callPackage` for local `_package` expressions.
 
 The entity system is only `x86_64-linux`. Home Manager is integrated for Alex
 on Palantir and Sonic. Frostmourne declares Alex and Niko as home-less Den
-users (`classes = ["user"]`). Home Manager is not emitted as a separate output.
+users (`classes = ["user"]`). The only standalone Home Manager outputs are
+`homeConfigurations` `alex@server` and `alex@gronkilous`. Their hosts are not Den hosts, so their
+`host` arg is only `{name; system;}`: aspects it includes must not assume
+`host.hasAspect` exists.
 
 ## Anti-patterns
 

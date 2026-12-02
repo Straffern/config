@@ -11,7 +11,7 @@
           enableZshIntegration = true;
         };
       }
-      (lib.optionalAttrs (host.hasAspect den.aspects.platform.impermanence) {
+      (lib.optionalAttrs ((host.hasAspect or (_: false)) den.aspects.platform.impermanence) {
         home.persistence."/persist".directories = [".local/share/zoxide"];
       })
     ];

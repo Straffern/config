@@ -8,6 +8,7 @@ aspect-owned declaration modules, not the generated file.
 
 - `modules/` — Den aspects and entities, including host and user composition.
 - `modules/entities/hosts/` — `frostmourne`, `palantir`, and `sonic`.
+- `modules/entities/homes/` — standalone homes: `alex@server`, `alex@gronkilous`.
 - `modules/aspects/` — concern-owned aspects and profiles.
 - `_` subdirectories — colocated private packages, assets, patches, and data.
 - `docs/` and `notes/` — operational and historical documentation.
@@ -16,8 +17,8 @@ aspect-owned declaration modules, not the generated file.
 
 The only entity system is `x86_64-linux`. Alex is an integrated Home Manager
 user on Palantir and Sonic. Frostmourne declares Alex and Niko as home-less
-Den users. Home Manager is host-integrated rather than emitted as a separate
-output. Use native
+Den users. Home Manager is host-integrated; the only separate outputs are the
+standalone `homeConfigurations` `alex@server` and `alex@gronkilous`. Use native
 NixOS/Home Manager options and ordinary lexical package values; directory
 presence does not create outputs.
 

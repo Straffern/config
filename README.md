@@ -3,7 +3,8 @@
 NixOS configurations built with Den and flake-parts for three x86_64-linux hosts:
 `frostmourne`, `palantir`, and `sonic`. Alex is an integrated Home Manager user
 on Palantir and Sonic. Frostmourne declares Alex and Niko as home-less Den users.
-Home Manager is host-integrated rather than emitted as a separate output.
+Home Manager is host-integrated, except for standalone `homeConfigurations`
+for servers whose system config lives elsewhere (`alex@server`, `alex@gronkilous`).
 
 ## Layout
 
@@ -12,6 +13,8 @@ Home Manager is host-integrated rather than emitted as a separate output.
 - `modules/entities/hosts/` defines the three host identity entities and their
   host-local details. Palantir and Sonic declare Alex as a Home Manager user;
   Frostmourne declares Alex and Niko without Home Manager.
+- `modules/entities/homes/` defines standalone Home Manager homes for machines
+  whose system config lives elsewhere.
 - Colocated `_` directories hold subordinate package expressions, assets, and
   generated host data owned by their parent aspect.
 - Den has one entity system, `x86_64-linux`. flake-parts derives its `systems`
