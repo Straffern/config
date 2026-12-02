@@ -117,19 +117,10 @@
       };
       services.agentHost = {
         enable = true;
-        profile = "compact-server";
-        users = ["alex"];
-        resilientUserUnits = ["tern-remote"];
         cacheReclaim.roots = [
-          "/var/lib/agent-host/workspaces"
           "/home/alex/.t3/worktrees"
           "/home/alex/.local/share/omp/wt"
         ];
-        workspaces.sandbox = {
-          subnetIndex = 1;
-          networkMode = "nat";
-          hostOwner = "alex";
-        };
       };
     };
   };

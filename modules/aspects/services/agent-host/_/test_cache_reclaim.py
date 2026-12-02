@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unit tests for agent-host cache-reclaim.py and host-monitor.py."""
+"""Unit tests for agent-host cache-reclaim.py."""
 
 from __future__ import annotations
 
@@ -23,7 +23,6 @@ def load_module(name: str, filename: str):
 
 
 cache_reclaim = load_module("cache_reclaim", "cache-reclaim.py")
-host_monitor = load_module("host_monitor", "host-monitor.py")
 
 
 class CacheReclaimTests(unittest.TestCase):
@@ -115,92 +114,6 @@ class CacheReclaimTests(unittest.TestCase):
             self.assertEqual(res["reclaimed_count"], 0)
             self.assertTrue(nm.exists())
             self.assertTrue(mnt_cache.exists())
-
-
-class HostMonitorTests(unittest.TestCase):
-    def test_stateful_transitions_and_psi_parsing(self) -> None:
-        some_60, full_60 = host_monitor.parse_pressure_avg60(
-            "some avg10=1.20 avg60=28.50 avg300=5.00 total=100\n"
-            "full avg10=0.10 avg60=12.00 avg300=1.00 total=20\n"
-        )
-        self.assertEqual(some_60, 28.5)
-        self.assertEqual(full_60, 12.0)
-
-        with tempfile.TemporaryDirectory() as tmp:
-            cg = Path(tmp) / "agent-jobs.slice"
-            cg.mkdir()
-            (cg / "memory.current").write_text(str(512 * 1024 * 1024))
-            (cg / "memory.pressure").write_text(
-                "some avg10=0.00 avg60=1.00 avg300=0.00 total=0\n"
-                "full avg10=0.00 avg60=0.00 avg300=0.00 total=0\n"
-            )
-            (cg / "memory.events").write_text("high 0\noom_kill 0\n")
-
-            state1, tr1 = host_monitor.evaluate_checks(
-                disk_paths=[],
-                disk_warn_pct=80,
-                disk_crit_pct=90,
-                slice_name="agent-jobs.slice",
-                cgroup_root=Path(tmp),
-                psi_warn_some=25.0,
-                psi_warn_full=10.0,
-                psi_crit_full=30.0,
-                watched_units=[],
-                prev_state={},
-            )
-            self.assertEqual(tr1, [])
-
-            # Spike PSI -> transition ok -> warn
-            (cg / "memory.pressure").write_text(
-                "some avg10=50.00 avg60=35.00 avg300=10.00 total=10\n"
-                "full avg10=15.00 avg60=12.00 avg300=5.00 total=5\n"
-            )
-            state2, tr2 = host_monitor.evaluate_checks(
-                disk_paths=[],
-                disk_warn_pct=80,
-                disk_crit_pct=90,
-                slice_name="agent-jobs.slice",
-                cgroup_root=Path(tmp),
-                psi_warn_some=25.0,
-                psi_warn_full=10.0,
-                psi_crit_full=30.0,
-                watched_units=[],
-                prev_state=state1,
-            )
-            self.assertEqual(len(tr2), 1)
-            self.assertEqual(tr2[0]["to"], "warn")
-
-            # Same state -> no duplicate transition alert
-            state3, tr3 = host_monitor.evaluate_checks(
-                disk_paths=[],
-                disk_warn_pct=80,
-                disk_crit_pct=90,
-                slice_name="agent-jobs.slice",
-                cgroup_root=Path(tmp),
-                psi_warn_some=25.0,
-                psi_warn_full=10.0,
-                psi_crit_full=30.0,
-                watched_units=[],
-                prev_state=state2,
-            )
-            self.assertEqual(tr3, [])
-
-            # New OOM kill while still warn -> fires transition
-            (cg / "memory.events").write_text("high 5\noom_kill 1\n")
-            _, tr4 = host_monitor.evaluate_checks(
-                disk_paths=[],
-                disk_warn_pct=80,
-                disk_crit_pct=90,
-                slice_name="agent-jobs.slice",
-                cgroup_root=Path(tmp),
-                psi_warn_some=25.0,
-                psi_warn_full=10.0,
-                psi_crit_full=30.0,
-                watched_units=[],
-                prev_state=state3,
-            )
-            self.assertEqual(len(tr4), 1)
-            self.assertEqual(tr4[0]["data"]["oom_delta"], 1)
 
 
 if __name__ == "__main__":
