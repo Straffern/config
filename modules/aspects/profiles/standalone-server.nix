@@ -13,6 +13,7 @@
       den.aspects.cli.ssh-forwarded-agent
       den.aspects.cli.git
       den.aspects.cli.jj
+      den.aspects.cli.gh
       # The rest matches Sonic so a session here feels the same.
       den.aspects.cli.starship
       den.aspects.cli.zoxide
