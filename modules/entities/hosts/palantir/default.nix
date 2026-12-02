@@ -37,6 +37,7 @@
     provides.alex = {
       includes = [
         den.aspects.profiles.development-core
+        den.aspects.cli.ssh-forwarded-agent
         # den.aspects.cli.omp
       ];
       homeManager = {lib, ...}: {
@@ -48,15 +49,6 @@
         programs.git.settings.user.signingkey = lib.mkForce "~/.ssh/github";
         # Keep the key out of whichever agent sonic forwards.
         programs.ssh.settings."github.com".AddKeysToAgent = lib.mkForce "no";
-        # A forwarded socket dies with its connection, so everything here uses agent.sock, which sshd
-        # points at the newest terminal login's agent: tmux panes and agents outlive the login they
-        # started under. Logins without a terminal, like deploys, leave the link alone.
-        services.ssh-agent.enable = lib.mkForce false;
-        home.file.".ssh/rc".text = ''
-          if [ -n "$SSH_TTY" ] && [ -S "$SSH_AUTH_SOCK" ]; then ln -sfn "$SSH_AUTH_SOCK" "$HOME/.ssh/agent.sock"; fi
-        '';
-        programs.zsh.profileExtra = ''export SSH_AUTH_SOCK="$HOME/.ssh/agent.sock"'';
-        systemd.user.sessionVariables.SSH_AUTH_SOCK = lib.mkForce "$HOME/.ssh/agent.sock";
       };
     };
 
