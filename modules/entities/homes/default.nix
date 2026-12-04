@@ -11,5 +11,8 @@
       hosts);
 in {
   den.homes.x86_64-linux = forHosts (_: {});
-  den.aspects = forHosts (_: {includes = [den.aspects.profiles.standalone-server];});
+  den.aspects = forHosts (host: {
+    includes = [den.aspects.profiles.standalone-server];
+    homeManager.services.rex.tailscale.hostname = host;
+  });
 }

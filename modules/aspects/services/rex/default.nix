@@ -30,4 +30,25 @@
       xdg.configFile."rex/init.lua".source = config.lib.mutableSources.source ./_config/init.lua;
     };
   };
+
+  # Personal Rex server for standalone Home Manager servers without a system Tailscale daemon or
+  # Rex login server. Runs as a systemd user service listening on the account's private Unix socket
+  # (for local / ssh:// access) plus an embedded userspace Tailscale node (tsnet) that only the
+  # enrolling Tailscale account can reach.
+  den.aspects.services.rex-user.homeManager = {
+    config,
+    lib,
+    ...
+  }: {
+    imports = [inputs.rex.homeManagerModules.default];
+    programs.rex.enable = true;
+    services.rex = {
+      enable = true;
+      tailscale = {
+        enable = true;
+        hostname = lib.mkDefault "rex";
+      };
+    };
+    xdg.configFile."rex/init.lua".source = config.lib.mutableSources.source ./_config/init.lua;
+  };
 }
