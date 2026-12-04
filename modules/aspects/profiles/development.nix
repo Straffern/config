@@ -5,7 +5,6 @@
       den.aspects.development.ai-harness
       den.aspects.development.state
       den.aspects.cli.neovim
-      den.aspects.cli.tmux
       den.aspects.cli.bat
       den.aspects.cli.btop
       den.aspects.cli.direnv
@@ -28,6 +27,8 @@
   den.aspects.profiles.development = {
     includes = [
       den.aspects.profiles.development-core
+      # Not in development-core: Palantir uses Rex as its multiplexer.
+      den.aspects.cli.tmux
       den.aspects.cli.bottom
       den.aspects.cli.database
       den.aspects.cli.htop

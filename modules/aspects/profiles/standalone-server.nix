@@ -18,7 +18,6 @@
       den.aspects.cli.starship
       den.aspects.cli.zoxide
       den.aspects.cli.direnv
-      den.aspects.cli.tmux
       den.aspects.cli.television
       den.aspects.development.mutable-source
       den.aspects.cli.neovim
