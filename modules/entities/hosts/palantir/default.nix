@@ -1,8 +1,11 @@
 {
   den,
   inputs,
+  config,
   ...
-}: {
+}: let
+  inherit (config.repository) flake;
+in {
   den.hosts.x86_64-linux.palantir.users.alex = {};
 
   den.hosts.x86_64-linux.palantir = {
@@ -88,7 +91,7 @@
       system.stateVersion = "26.05";
       system.autoUpgrade = {
         enable = true;
-        flake = "github:Straffern/config/master#palantir";
+        flake = "${flake}#palantir";
         upgrade = false;
       };
       services.robomp = {

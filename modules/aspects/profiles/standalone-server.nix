@@ -1,8 +1,11 @@
 {
   den,
   inputs,
+  config,
   ...
-}: {
+}: let
+  inherit (config.repository) flake;
+in {
   # Alex's standalone Home Manager for servers whose NixOS config lives elsewhere: the shell and
   # tools of Sonic, without the desktop or AI harness. Homes in modules/entities/homes include it.
   den.aspects.profiles.standalone-server = {
@@ -31,10 +34,36 @@
     homeManager = {
       config,
       lib,
+      pkgs,
       ...
     }: {
       # Keep the home-manager CLI on PATH and aligned with this flake after the first bootstrap.
       programs.home-manager.enable = true;
+
+      # Daily switch from the published flake; no local clone needed. Without `#name`,
+      # home-manager picks `$USER@$(hostname)`, else `$USER`.
+      systemd.user.services.home-manager-auto-upgrade = {
+        Unit = {
+          Description = "Switch Home Manager to ${flake}";
+          # A switch must not restart the service running it.
+          X-SwitchMethod = "keep-old";
+        };
+        Service = {
+          Type = "oneshot";
+          # User services get a minimal PATH; home-manager calls nix, and nix fetches with git.
+          Environment = "PATH=${lib.makeBinPath [pkgs.nix pkgs.git]}";
+          # --refresh skips Nix's cached resolution of the branch.
+          ExecStart = "${lib.getExe config.programs.home-manager.package} switch --refresh --flake ${flake}";
+        };
+      };
+      systemd.user.timers.home-manager-auto-upgrade = {
+        Timer = {
+          OnCalendar = "daily";
+          Persistent = true;
+          RandomizedDelaySec = "1h";
+        };
+        Install.WantedBy = ["timers.target"];
+      };
 
       # The server's own ~/.ssh/id_ed25519, generated there and never copied off, logs in to GitHub,
       # signs git and jj commits (jj reads git's signingkey), and decrypts SOPS home secrets directly

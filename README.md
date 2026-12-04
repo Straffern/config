@@ -4,7 +4,7 @@ NixOS configurations built with Den and flake-parts for three x86_64-linux hosts
 `frostmourne`, `palantir`, and `sonic`. Alex is an integrated Home Manager user
 on Palantir and Sonic. Frostmourne declares Alex and Niko as home-less Den users.
 Home Manager is host-integrated, except for standalone `homeConfigurations`
-for servers whose system config lives elsewhere (`alex@server`, `alex@gronkilous`).
+for servers whose system config lives elsewhere (`alex`, `alex@gronkilous`).
 
 ## Layout
 
