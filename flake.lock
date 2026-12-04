@@ -1525,11 +1525,11 @@
         "zig": "zig"
       },
       "locked": {
-        "lastModified": 1796282849,
-        "narHash": "sha256-3iBQ7yedmH4K4CPATVJWqjA5yD9Uw1al5SKi302ghXU=",
+        "lastModified": 1796364865,
+        "narHash": "sha256-rrdX9BHSPRKv0hw2SvEx1GLPwsVuKNNIdRIseQRBdhU=",
         "owner": "shuv1337",
         "repo": "rex-rune",
-        "rev": "8091d600a88803bb5f5bd5d35eed36f85162f673",
+        "rev": "fa073bd78b2bcd431bb8c7b8bbd251f6472664b1",
         "type": "github"
       },
       "original": {
