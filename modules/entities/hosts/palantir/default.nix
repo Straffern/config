@@ -29,6 +29,8 @@ in {
       den.aspects.profiles.server
       den.aspects.services.tern-remote
       den.aspects.services.rex
+      den.aspects.services.omniroute
+      den.aspects.services.omniroute-tunnel
       den.aspects.services.romm
       den.aspects.platform.user-limits
       den.aspects.services.cache-reclaim
@@ -79,6 +81,9 @@ in {
         ClientAliveInterval = 30;
         ClientAliveCountMax = 3;
       };
+      # Paste the shared omniroute-tunnel public key here to permit forwarding to Palantir's
+      # 127.0.0.1:20128 OmniRoute port (the matching private key lives in SOPS).
+      services.omnirouteTunnel.authorizedKeys = ["ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIP+meqBkqaIuJrkxal6qpz/WNus3EB1vn+8uLEMHBkZP"];
       # 7.6 GiB of RAM: agent dev servers and nix builds otherwise stall T3 threads or hit the OOM killer.
       # zram (priority 5) takes swap first; the disk swapfile (default priority -2) catches overflow.
       zramSwap.enable = true;

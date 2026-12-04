@@ -43,9 +43,10 @@ creation_rules:
           - *alex
           - *sonic-home
 
-  # Shared secrets for standalone server homes (e.g. gh_token).
-  # Servers decrypt directly with ~/.ssh/id_ed25519 via sops.age.sshKeyFile: paste each server's
-  # raw `ssh-ed25519 AAAA...` public key directly under `age:` (no ssh-to-age needed), then run:
+  # Shared secrets for standalone server homes (gh_token, palantir_omniroute_host, omniroute_tunnel_key).
+  # Sonic is included so it can read the shared omniroute_tunnel_key; standalone servers decrypt
+  # directly with ~/.ssh/id_ed25519 via sops.age.sshKeyFile: paste each server's raw
+  # `ssh-ed25519 AAAA...` public key directly under `age:` (no ssh-to-age needed), then run:
   #   sops updatekeys secrets/homes/standalone-server.yaml
   - path_regex: ^secrets/homes/standalone-server\.ya?ml$
     key_groups:

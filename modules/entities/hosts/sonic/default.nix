@@ -63,7 +63,6 @@
       den.aspects.desktop.hyprland
       den.aspects.services.tailscale
       den.aspects.services.rex
-      den.aspects.services.omniroute
       den.aspects.network.wireguard
       den.aspects.virtualization.kvm
       den.aspects.hardware.hidraw
@@ -87,8 +86,14 @@
         den.aspects.apps.clipy
         den.aspects.apps.nwg-displays
         den.aspects.apps.guvcview
+        den.aspects.services.omniroute-tunnel
       ];
       homeManager = {config, ...}: {
+        # Palantir is the single OmniRoute host; Sonic forwards 127.0.0.1:20128 over Tailscale.
+        services.omnirouteTunnel = {
+          enable = true;
+          host = "palantir";
+        };
         programs.zsh.sessionVariables.PATH = "$XDG_BIN_HOME:$HOME/go/bin:$HOME/.npm-global/bin:$PATH:$XDG_CACHE_HOME/.bun/bin";
         programs.ssh.includes = [config.sops.secrets.ssh_config.path];
         sops.secrets.ssh_config.sopsFile = ../../../../secrets/homes/sonic.yaml;
