@@ -78,7 +78,7 @@ in {
           fi
 
           if [ "$(tr -d '[:space:]' < "$identity_file")" = "REPLACE_ME" ]; then
-            echo "omniroute-tunnel: set ${cfg.identitySecretKey} in secrets/homes/standalone-server.yaml" >&2
+              echo "omniroute-tunnel: set ${cfg.identitySecretKey} in secrets/shared/omniroute.yaml" >&2
             exit 78
           fi
 
@@ -96,7 +96,7 @@ in {
 
               host=$(tr -d '[:space:]' < "$host_file")
               if [ -z "$host" ] || [ "$host" = "REPLACE_ME" ]; then
-                echo "omniroute-tunnel: set ${cfg.hostSecretKey} in secrets/homes/standalone-server.yaml" >&2
+                  echo "omniroute-tunnel: set ${cfg.hostSecretKey} in secrets/shared/omniroute.yaml" >&2
                 exit 78
               fi
             ''
@@ -134,7 +134,7 @@ in {
         };
         sopsFile = lib.mkOption {
           type = lib.types.path;
-          default = inputs.self + "/secrets/homes/standalone-server.yaml";
+          default = inputs.self + "/secrets/shared/omniroute.yaml";
           description = "SOPS file holding the shared OmniRoute tunnel secrets.";
         };
         hostSecretKey = lib.mkOption {
