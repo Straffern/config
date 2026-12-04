@@ -29,6 +29,7 @@ in {
       den.aspects.development.mutable-source
       den.aspects.cli.neovim
       den.aspects.services.rex-user
+      den.aspects.services.omniroute-tunnel
     ];
 
     homeManager = {
