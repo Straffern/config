@@ -27,6 +27,8 @@
       den.aspects.services.tern-remote
       den.aspects.services.rex
       den.aspects.services.romm
+      den.aspects.platform.user-limits
+      den.aspects.services.cache-reclaim
       den.aspects.virtualization.podman
       den.aspects.platform.nix-ld
       den.aspects.platform.nh
@@ -105,6 +107,15 @@
           ROBOMP_PR_REVIEW_ENABLED = false;
           ROBOMP_QUESTION_AUTOCLOSE_ENABLED = false;
         };
+      };
+      services.cacheReclaim = {
+        enable = true;
+        # Dry run first: review `journalctl -u cache-reclaim` output before enabling deletion.
+        apply = false;
+        roots = [
+          "/home/alex/.t3/worktrees"
+          "/home/alex/.local/share/omp/wt"
+        ];
       };
     };
   };
