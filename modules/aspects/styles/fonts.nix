@@ -6,9 +6,14 @@
       home.packages = [pkgs.nerd-fonts.symbols-only];
     };
 
-    nixos = _: {
+    nixos = {pkgs, ...}: {
       fonts = {
         enableDefaultPackages = true;
+        packages = [
+          (pkgs.callPackage ./packages/_package/openmono {})
+          pkgs.geist-font
+          pkgs.nerd-fonts.geist-mono
+        ];
         fontDir.enable = true;
         fontconfig = {
           enable = true;
