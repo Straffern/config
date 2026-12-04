@@ -13,8 +13,5 @@ in {
   den.homes.x86_64-linux =
     forHosts (_: {})
     // {"alex@server".intoAttr = ["homeConfigurations" "alex"];};
-  den.aspects = forHosts (host: {
-    includes = [den.aspects.profiles.standalone-server];
-    homeManager.services.rex.tailscale.hostname = host;
-  });
+  den.aspects = forHosts (_: {includes = [den.aspects.profiles.standalone-server];});
 }
