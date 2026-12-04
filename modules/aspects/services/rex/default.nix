@@ -25,5 +25,9 @@
       };
       users.users.${user.userName}.linger = true;
     };
+    # Read by the account server; apply edits with `rex config reload` on this host.
+    homeManager = {config, ...}: {
+      xdg.configFile."rex/init.lua".source = config.lib.mutableSources.source ./_config/init.lua;
+    };
   };
 }

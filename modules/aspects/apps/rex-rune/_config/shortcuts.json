@@ -51,12 +51,6 @@
     {"keys": "ctrl+space>w>8", "action": "client.tab.goto", "args": {"index": 8}},
     {"keys": "ctrl+space>w>9", "action": "client.tab.goto", "args": {"index": 9}},
 
-    {"keys": "ctrl+space>r>h", "action": "pane.resize", "args": {"direction": "left"}},
-    {"keys": "ctrl+space>r>j", "action": "pane.resize", "args": {"direction": "down"}},
-    {"keys": "ctrl+space>r>k", "action": "pane.resize", "args": {"direction": "up"}},
-    {"keys": "ctrl+space>r>l", "action": "pane.resize", "args": {"direction": "right"}},
-    {"keys": "ctrl+space>r>=", "action": "pane.balance"},
-
     {"keys": "ctrl+space>m>h", "action": "pane.move", "args": {"direction": "left"}},
     {"keys": "ctrl+space>m>j", "action": "pane.move", "args": {"direction": "down"}},
     {"keys": "ctrl+space>m>k", "action": "pane.move", "args": {"direction": "up"}},
