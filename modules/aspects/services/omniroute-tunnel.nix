@@ -139,7 +139,7 @@ in {
         };
         hostSecretKey = lib.mkOption {
           type = lib.types.str;
-          default = "palantir_omniroute_host";
+          default = "omniroute_host";
           description = "Key name in sopsFile holding Palantir's public SSH hostname or IP (used when host is null).";
         };
         identitySecretKey = lib.mkOption {
