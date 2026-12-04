@@ -36,10 +36,16 @@ class CacheReclaimTests(unittest.TestCase):
             (ws_old / ".git").mkdir()
             (ws_old / ".git" / "HEAD").write_text("ref: refs/heads/main\n")
 
-            for d in ("_build", "deps", "node_modules", ".vite", ".turbo", ".direnv"):
+            for d in ("node_modules", ".vite", ".turbo", ".direnv"):
                 cdir = ws_old / d
                 cdir.mkdir()
                 (cdir / "artifact.bin").write_bytes(b"x" * 128)
+
+            # Generic names that repositories often track are not reclaimed by default.
+            for d in ("_build", "deps"):
+                cdir = ws_old / d
+                cdir.mkdir()
+                (cdir / "tracked.ex").write_text("defmodule Tracked do end\n")
 
             # Nix store symlink -> eligible; ordinary file named result -> must be preserved.
             os.symlink("/nix/store/00000000000000000000000000000000-demo", ws_old / "result")
@@ -47,8 +53,8 @@ class CacheReclaimTests(unittest.TestCase):
 
             ws_recent = root / "mission-recent"
             ws_recent.mkdir()
-            (ws_recent / "_build").mkdir()
-            (ws_recent / "_build" / "beam").write_bytes(b"y" * 64)
+            (ws_recent / "node_modules").mkdir()
+            (ws_recent / "node_modules" / "pkg.js").write_bytes(b"y" * 64)
             (ws_recent / "result").write_text("not a symlink\n")
 
             old_ts = time.time() - 86400
@@ -63,8 +69,8 @@ class CacheReclaimTests(unittest.TestCase):
                 active_paths=set(),
             )
             self.assertEqual(dry["reclaimed_count"], 0)
-            self.assertEqual(dry["would_reclaim_count"], 8)  # 6 dirs + 2 nix symlinks
-            self.assertTrue((ws_old / "_build").exists())
+            self.assertEqual(dry["would_reclaim_count"], 6)  # 4 dirs + 2 nix symlinks
+            self.assertTrue((ws_old / "node_modules").exists())
 
             applied = cache_reclaim.reclaim_roots(
                 [str(root)],
@@ -73,9 +79,9 @@ class CacheReclaimTests(unittest.TestCase):
                 mountpoints=frozenset(),
                 active_paths=set(),
             )
-            self.assertEqual(applied["reclaimed_count"], 8)
-            self.assertFalse((ws_old / "_build").exists())
-            self.assertFalse((ws_old / "deps").exists())
+            self.assertEqual(applied["reclaimed_count"], 6)
+            self.assertTrue((ws_old / "_build" / "tracked.ex").is_file())
+            self.assertTrue((ws_old / "deps" / "tracked.ex").is_file())
             self.assertFalse((ws_old / "node_modules").exists())
             self.assertFalse((ws_old / ".vite").exists())
             self.assertFalse((ws_old / ".turbo").exists())
@@ -85,7 +91,7 @@ class CacheReclaimTests(unittest.TestCase):
             # Source, .git, and recent workspace untouched.
             self.assertTrue((ws_old / "src" / "app.ex").is_file())
             self.assertTrue((ws_old / ".git" / "HEAD").is_file())
-            self.assertTrue((ws_recent / "_build" / "beam").is_file())
+            self.assertTrue((ws_recent / "node_modules" / "pkg.js").is_file())
             self.assertTrue((ws_recent / "result").is_file())
 
     def test_protects_active_process_and_mount_boundary(self) -> None:
@@ -96,7 +102,7 @@ class CacheReclaimTests(unittest.TestCase):
             nm = ws / "node_modules"
             nm.mkdir()
             (nm / "pkg").write_text("ok")
-            mnt_cache = ws / "_build"
+            mnt_cache = ws / ".vite"
             mnt_cache.mkdir()
             (mnt_cache / "obj").write_text("ok")
 

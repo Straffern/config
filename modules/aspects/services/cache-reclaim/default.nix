@@ -56,9 +56,8 @@
 
         cacheDirNames = lib.mkOption {
           type = lib.types.listOf lib.types.str;
+          # `_build` and `deps` are excluded: repositories commonly track them as source.
           default = [
-            "_build"
-            "deps"
             "node_modules"
             ".vite"
             ".turbo"

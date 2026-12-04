@@ -118,6 +118,8 @@
       };
       services.cacheReclaim = {
         enable = true;
+        # Dry run first: review `journalctl -u cache-reclaim` output before enabling deletion.
+        apply = false;
         roots = [
           "/home/alex/.t3/worktrees"
           "/home/alex/.local/share/omp/wt"

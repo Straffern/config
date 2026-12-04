@@ -3,8 +3,9 @@
 
 Safety invariants (inspired by Th0rgal/orb's reclaim_worker_build_caches.py):
 - Never deletes source files, .git/.jj repositories, logs, or active workspaces.
-- Only deletes explicitly listed reconstructible cache directory names (e.g.
-  _build, deps, node_modules, .vite, .turbo, .direnv, target) and Nix GC-root
+- Only deletes explicitly listed reconstructible cache directory names (default:
+  node_modules, .vite, .turbo, .direnv; generic names such as _build or deps are
+  opt-in because repositories often track them) and Nix GC-root
   symlinks (result / result-* pointing into /nix/store/).
 - Skips any candidate whose enclosing directory or subtree has active processes
   (via /proc/[pid]/cwd and /proc/[pid]/fd/*) or was modified within min_idle_minutes.
@@ -26,8 +27,6 @@ from typing import Iterable
 
 
 DEFAULT_CACHE_DIRS = (
-    "_build",
-    "deps",
     "node_modules",
     ".vite",
     ".turbo",
@@ -383,7 +382,7 @@ def main(argv: list[str] | None = None) -> int:
         "--cache-dir",
         action="append",
         default=[],
-        help="Reconstructible cache directory name (repeatable; defaults to standard Elixir/JS/Nix set)",
+        help="Reconstructible cache directory name (repeatable; defaults to node_modules, .vite, .turbo, .direnv)",
     )
     parser.add_argument(
         "--no-nix-result-links",
