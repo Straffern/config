@@ -1,4 +1,8 @@
-{den, ...}: {
+{
+  den,
+  inputs,
+  ...
+}: {
   # Alex's standalone Home Manager for servers whose NixOS config lives elsewhere: the shell and
   # tools of Sonic, without the desktop or AI harness. Homes in modules/entities/homes include it.
   den.aspects.profiles.standalone-server = {
@@ -24,16 +28,42 @@
       den.aspects.services.rex-user
     ];
 
-    homeManager = {lib, ...}: {
-      # The server's own ~/.ssh/id_ed25519, generated there and never copied off, logs in to GitHub
-      # and signs git and jj commits (jj reads git's signingkey), so builds and agents push while
-      # Alex is disconnected. Signing reads the private key file because no local agent holds it.
+    homeManager = {
+      config,
+      lib,
+      ...
+    }: {
+      # Keep the home-manager CLI on PATH and aligned with this flake after the first bootstrap.
+      programs.home-manager.enable = true;
+
+      # The server's own ~/.ssh/id_ed25519, generated there and never copied off, logs in to GitHub,
+      # signs git and jj commits (jj reads git's signingkey), and decrypts SOPS home secrets directly
+      # via age's native SSH key support (no ssh-to-age conversion or separate age key).
       programs.ssh.settings."github.com" = {
         IdentityFile = lib.mkForce "~/.ssh/id_ed25519";
         # Keep the key out of whichever agent Sonic forwards.
         AddKeysToAgent = lib.mkForce "no";
       };
       programs.git.settings.user.signingkey = lib.mkForce "~/.ssh/id_ed25519";
+
+      sops = {
+        age = {
+          keyFile = lib.mkForce null;
+          generateKey = lib.mkForce false;
+          sshKeyFile = "${config.home.homeDirectory}/.ssh/id_ed25519";
+        };
+        secrets.gh_token.sopsFile = inputs.self + "/secrets/homes/standalone-server.yaml";
+        templates."gh-hosts.yml" = {
+          path = "${config.xdg.configHome}/gh/hosts.yml";
+          mode = "0600";
+          content = ''
+            github.com:
+              user: Straffern
+              oauth_token: ${config.sops.placeholder.gh_token}
+              git_protocol: ssh
+          '';
+        };
+      };
     };
   };
 }
