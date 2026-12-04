@@ -137,6 +137,14 @@
         }
         {programs.zsh.initContent = lib.mkAfter (builtins.readFile ./zsh/xdg-fpath.zsh);}
         {programs.zsh.initContent = lib.mkAfter (builtins.readFile ./zsh/envrc-example.zsh);}
+        # Rex account servers outlive the graphical session, so their terminals lack its display vars.
+        {
+          programs.zsh.initContent = lib.mkAfter ''
+            if [[ -n $REX_BLOCK && -z $WAYLAND_DISPLAY ]]; then
+              () { (( $# )) && export "$@" } ''${(f)"$(systemctl --user show-environment 2>/dev/null | grep -E '^(WAYLAND_DISPLAY|DISPLAY)=')"}
+            fi
+          '';
+        }
         (lib.optionalAttrs ((host.hasAspect or (_: false)) den.aspects.platform.impermanence) {
           home.persistence."/persist".directories = [".local/share/zsh"];
         })
