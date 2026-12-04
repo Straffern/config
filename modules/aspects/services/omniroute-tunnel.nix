@@ -116,11 +116,7 @@ in {
       };
     in {
       options.services.omnirouteTunnel = {
-        enable = lib.mkOption {
-          type = lib.types.bool;
-          default = true;
-          description = "Run a systemd user SSH local forward to Palantir's OmniRoute.";
-        };
+        enable = lib.mkEnableOption "a systemd user SSH local forward to Palantir's OmniRoute";
         localPort = lib.mkOption {
           type = lib.types.port;
           default = remotePort;
