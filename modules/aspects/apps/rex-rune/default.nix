@@ -9,8 +9,14 @@
       substituters = ["https://rex-rune.cachix.org"];
       trusted-public-keys = ["rex-rune.cachix.org-1:a4YAUumUdnqntmKL5x1x7tg5v6JQ7Th2S8oBIZlO71E="];
     };
-    homeManager = {pkgs, ...}: {
+    homeManager = {
+      config,
+      pkgs,
+      ...
+    }: {
       home.packages = [inputs.rex-rune.packages.${pkgs.stdenv.hostPlatform.system}.default];
+      # tmux-style keys: C-Space prefix, then p/w/r/m/y/s tables. Rex Rune never writes this file.
+      xdg.configFile."rex-rune/shortcuts.json".source = config.lib.mutableSources.source ./_config/shortcuts.json;
     };
   };
 }
