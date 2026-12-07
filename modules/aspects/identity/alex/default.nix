@@ -1,4 +1,15 @@
 {den, ...}: {
+  # Alex's Tailscale login, for every host that declares an `alex` user.
+  den.schema.user = {
+    config,
+    lib,
+    ...
+  }: {
+    config = lib.mkIf (config.userName == "alex") {
+      tailscale.login = "Straffern@github";
+    };
+  };
+
   den.aspects.alex = {
     includes = [
       den.batteries.primary-user
