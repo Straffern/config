@@ -28,7 +28,7 @@ in {
       den.aspects.cli.television
       den.aspects.development.mutable-source
       den.aspects.cli.neovim
-      den.aspects.services.rex-user
+      den.aspects.services.rex
       den.aspects.services.omniroute-tunnel
     ];
 
