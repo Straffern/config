@@ -61,9 +61,11 @@ The public output policy is exact:
   `monolisa`, `supermaven-jj-git-shim`, `waldl`, `wallpapers`, and `warmcam`
 - flake-file also exports generator packages `write-flake`, `write-inputs`,
   and `write-lock`
-- `devShells.x86_64-linux.default`, the x86_64-linux formatter, and checks
-  `check-flake-file`, `treefmt`, `deploy-schema`, `deploy-activate`,
-  `vm-smoke-frostmourne`, `vm-smoke-palantir`, and `vm-smoke-sonic`
+- `devShells.x86_64-linux.default`, the x86_64-linux formatter, and fast checks
+  `check-flake-file`, `treefmt`, `sops-config-current`, `sops-recipients`, and
+  `sops-keys-present`
+- `legacyPackages.x86_64-linux.vmSmoke`: on-demand NixOS VM smoke tests
+  `frostmourne`, `palantir`, and `sonic`, kept out of `nix flake check`
 - explicit deploy nodes for the same three hosts
 There is no extra public package-set or output family, and no non-x86_64-linux
 output system.
@@ -74,7 +76,9 @@ output system.
 nh os switch                 # build and activate the current host
 nix flake update              # update locked inputs
 nh clean                      # collect garbage and optimise the store
-deploy HOSTNAME               # deploy an explicit remote node
+deploy HOSTNAME               # deploy an explicit remote node (runs nix flake check first)
+nix flake check -L            # fast checks: flake file, formatting, sops
+nix build .#vmSmoke.HOST -L   # VM smoke test for one host, on demand
 ```
 
 Palantir's NixOS auto-upgrade timer follows `master` daily, uses the branch's

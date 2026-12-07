@@ -42,7 +42,7 @@ NixOS dotfiles for three hosts — `frostmourne`, `palantir`, and `sonic` — on
 - **eligibility** — host-schema fields: `enable`, `skipReason`, `loginUser`, `sessionCommand`, resources, `allowedKernelErrors`.
 - **host override** — a VM-only adapter that is truly host-private (for example Sonic’s virtio-gpu vs physical AMD).
 - **aspect fixture** — a `vmSmoke` descriptor `module` owned by the aspect under test. Descriptor modules may read `vmSmoke` from NixOS `specialArgs` (the typed session contract: `loginUser`, `sessionCommand`, …).
-- **producer** — `tooling.vm-smoke` maps eligible hosts to `checks.vm-smoke-<host>`. Instantiation still reuses the generated NixOS module list because `host.mainModule` omits Den’s host-instantiation effects (integrated Home Manager).
+- **producer** — `tooling.vm-smoke` maps eligible hosts to `legacyPackages.<system>.vmSmoke.<host>`, built on demand with `nix build .#vmSmoke.<host> -L`; `nix flake check` runs only the fast checks. Instantiation still reuses the generated NixOS module list because `host.mainModule` omits Den’s host-instantiation effects (integrated Home Manager).
 
 ## Outputs
 

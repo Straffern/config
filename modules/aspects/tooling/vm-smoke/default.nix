@@ -350,9 +350,8 @@ in {
           host.class == "nixos" && host.vmSmoke.enable)
       hosts;
     in {
-      checks = lib.mapAttrs' (name: host:
-        lib.nameValuePair "vm-smoke-${name}" (mkCheck pkgs name host self.nixosConfigurations.${name}))
-      enabledHosts;
+      # On demand, not in `checks`: `nix build .#vmSmoke.<host> -L`.
+      legacyPackages.vmSmoke = lib.mapAttrs (name: host: mkCheck pkgs name host self.nixosConfigurations.${name}) enabledHosts;
     };
   };
 }

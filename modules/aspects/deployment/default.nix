@@ -56,16 +56,6 @@ in {
 
     flake.deploy = deploy;
 
-    den.aspects.deployment.flake-parts = {system, ...}: let
-      nodes =
-        lib.filterAttrs (
-          name: _: (enabledHosts.${name} or {}).system or null == system
-        )
-        deploy.nodes;
-    in {
-      checks = inputs.deploy-rs.lib.${system}.deployChecks {inherit nodes;};
-    };
-
     flake-file.inputs.deploy-rs = {
       url = "github:serokell/deploy-rs";
       inputs.nixpkgs.follows = "nixpkgs";
