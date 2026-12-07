@@ -6,56 +6,14 @@
   remotePort = 20128;
   tunnelUser = "omniroute-tunnel";
 in {
-  # Restricted SSH local-forward tunnel to Palantir's single loopback OmniRoute instance.
-  # Palantir includes this aspect for its nixos class (nologin tunnel user + sshd Match block);
-  # Sonic (over Tailscale) and standalone server homes (over Palantir's public SSH host from SOPS)
-  # include it for its homeManager class, sharing one SOPS-managed tunnel private key.
+  # Client side of the restricted SSH local-forward tunnel to Palantir's loopback OmniRoute.
+  # The server half is services.omniroute-tunnel-server (included by services.omniroute). Sonic (over
+  # Tailscale) and standalone server homes (over Palantir's public SSH host from SOPS) include this
+  # homeManager class, sharing one SOPS-managed tunnel private key.
   den.aspects.services.omniroute-tunnel = {
-    nixos = {
-      config,
-      lib,
-      ...
-    }: let
-      cfg = config.services.omnirouteTunnel;
-      target = "127.0.0.1:${toString remotePort}";
-    in {
-      options.services.omnirouteTunnel.authorizedKeys = lib.mkOption {
-        type = lib.types.listOf lib.types.str;
-        default = [];
-        description = "SSH public keys allowed to forward to Palantir's loopback OmniRoute port.";
-      };
-
-      config = {
-        users.groups.${tunnelUser} = {};
-        # Shell defaults to nologin; ssh -N needs none.
-        users.users.${tunnelUser} = {
-          isSystemUser = true;
-          group = tunnelUser;
-          openssh.authorizedKeys.keys =
-            map (
-              key: ''restrict,port-forwarding,permitopen="${target}" ${key}''
-            )
-            cfg.authorizedKeys;
-        };
-
-        # Keep Match at the end of sshd_config: a Match block runs to the end of the file.
-        services.openssh.extraConfig = lib.mkAfter ''
-          Match User ${tunnelUser}
-            AllowTcpForwarding local
-            PermitOpen ${target}
-            PermitListen none
-            AllowAgentForwarding no
-            AllowStreamLocalForwarding no
-            X11Forwarding no
-            PermitTTY no
-            ClientAliveInterval 30
-            ClientAliveCountMax 3
-        '';
-      };
-    };
-
     homeManager = {
       config,
+      host,
       lib,
       pkgs,
       ...
@@ -66,6 +24,10 @@ in {
         if cfg.host == null
         then config.sops.secrets.${cfg.hostSecretKey}.path
         else null;
+      clientFile =
+        if cfg.clientName == null
+        then null
+        else inputs.self + "/secrets/${cfg.clientName}/omniroute.yaml";
       tunnelCmd = pkgs.writeShellApplication {
         name = "omniroute-tunnel";
         runtimeInputs = [pkgs.coreutils pkgs.openssh];
@@ -116,6 +78,14 @@ in {
       };
     in {
       options.services.omnirouteTunnel = {
+        clientName = lib.mkOption {
+          type = lib.types.nullOr lib.types.str;
+          default =
+            if host == null
+            then null
+            else host.name;
+          description = "Client name for this machine's OmniRoute API key (secrets/<name>/omniroute.yaml). Null declares no key.";
+        };
         enable = lib.mkEnableOption "a systemd user SSH local forward to Palantir's OmniRoute";
         localPort = lib.mkOption {
           type = lib.types.port;
@@ -159,6 +129,13 @@ in {
           }
           // lib.optionalAttrs (cfg.host == null) {
             ${cfg.hostSecretKey}.sopsFile = cfg.sopsFile;
+          }
+          // lib.optionalAttrs (clientFile != null && builtins.pathExists clientFile) {
+            omniroute_api_key = {
+              sopsFile = clientFile;
+              key = "api_key";
+              mode = "0400";
+            };
           };
 
         systemd.user.services.omniroute-tunnel = {
