@@ -32,8 +32,16 @@
     ];
 
     nixos = {
+      host,
+      lib,
+      ...
+    }: {
       imports = [inputs.sops-nix.nixosModules.sops];
+      # sshKeyPaths converts the host key to an age1 identity, which cannot open ssh-ed25519
+      # stanzas; a host whose recipient is its raw ssh key decrypts with age's native ssh support.
+      # When sshKeyFile is set, sops-install-secrets skips the converted sshKeyPaths keys (main.go).
       sops.age.sshKeyPaths = ["/etc/ssh/ssh_host_ed25519_key"];
+      sops.age.sshKeyFile = lib.mkIf (lib.hasPrefix "ssh-ed25519 " (host.sopsRecipient or "")) "/etc/ssh/ssh_host_ed25519_key";
     };
 
     homeManager = {

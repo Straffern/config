@@ -159,6 +159,50 @@
   keysTsv = lib.concatMapStringsSep "\n" (r: "${r.host}\t${r.secret}\t${r.file}\t${r.key}\t${r.path}") declaredSecrets;
   # Context-free TSV file: the script reads paths via `${inputs.self}`, which keeps the store reference.
   keysFile = builtins.toFile "sops-keys.tsv" (builtins.unsafeDiscardStringContext keysTsv);
+
+  # Each recipient with the sops.age settings of the config that decrypts with it.
+  keyTargets =
+    lib.concatLists (lib.mapAttrsToList (name: h:
+      if h.sopsRecipient != null
+      then [
+        {
+          label = "${name} entity";
+          key = h.sopsRecipient;
+          age = inputs.self.nixosConfigurations.${name}.config.sops.age;
+        }
+      ]
+      else
+        lib.concatLists (lib.mapAttrsToList (uname: u:
+          lib.optional (u.sopsRecipient != null) {
+            label = "${name} user ${uname}";
+            key = u.sopsRecipient;
+            age = inputs.self.nixosConfigurations.${name}.config.home-manager.users.${uname}.sops.age;
+          })
+        h.users))
+    den.hosts.x86_64-linux)
+    ++ lib.concatLists (lib.mapAttrsToList (name: h:
+      lib.optional (h.sopsRecipient != null) {
+        label = "${name} entity";
+        key = h.sopsRecipient;
+        age = (lib.getAttrFromPath (h.intoAttr or ["homeConfigurations" name]) inputs.self).config.sops.age;
+      })
+    den.homes.x86_64-linux);
+
+  # An ssh-ed25519 recipient needs sshKeyFile (sshKeyPaths only converts it to age1, which cannot decrypt it).
+  # An age1 recipient needs an identity: sshKeyPaths or keyFile.
+  keyProblems = lib.concatMap (t: let
+    isSsh = lib.hasPrefix "ssh-ed25519 " t.key;
+    ok =
+      if isSsh
+      then t.age.sshKeyFile != null
+      else t.age.sshKeyPaths != [] || t.age.keyFile != null;
+  in
+    lib.optional (!ok) (
+      if isSsh
+      then "${t.label}: recipient ${t.key} is ssh-ed25519 but sops.age.sshKeyFile is unset. fix: set sops.age.sshKeyFile to that key's private file."
+      else "${t.label}: recipient ${t.key} is age1 but sops.age.sshKeyPaths and sops.age.keyFile are unset. fix: set sops.age.keyFile or sops.age.sshKeyPaths."
+    ))
+  keyTargets;
 in {
   den.schema.host = {lib, ...}: {
     options.sopsRecipient = recipientOption;
@@ -233,6 +277,15 @@ in {
             }
             touch $out
           '';
+        sops-key-types = pkgs.runCommand "sops-key-types" {} (
+          if keyProblems == []
+          then "touch $out"
+          else ''
+            ${lib.concatMapStrings (p: "echo ${lib.escapeShellArg p} >&2\n") keyProblems}
+            echo "sops-key-types: each recipient's private key must be configured for its sops.age settings (listed above)." >&2
+            exit 1
+          ''
+        );
       };
     };
   };
