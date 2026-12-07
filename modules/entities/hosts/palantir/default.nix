@@ -9,6 +9,7 @@ in {
   den.hosts.x86_64-linux.palantir.users.alex = {};
 
   den.hosts.x86_64-linux.palantir = {
+    sopsRecipient = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBzoDrRqVUTZ22qCTAh9aIWr6QTPMPzgIj5PviwFRzOC";
     deployment = {
       enable = true;
       sshUser = "alex";
@@ -30,7 +31,6 @@ in {
       den.aspects.services.tern-remote
       den.aspects.services.rex
       den.aspects.services.omniroute
-      den.aspects.services.omniroute-tunnel
       den.aspects.services.romm
       den.aspects.platform.user-limits
       den.aspects.services.cache-reclaim
@@ -83,7 +83,7 @@ in {
       };
       # Paste the shared omniroute-tunnel public key here to permit forwarding to Palantir's
       # 127.0.0.1:20128 OmniRoute port (the matching private key lives in SOPS).
-      services.omnirouteTunnel.authorizedKeys = ["ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIP+meqBkqaIuJrkxal6qpz/WNus3EB1vn+8uLEMHBkZP"];
+      services.omnirouteTunnelServer.authorizedKeys = ["ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIP+meqBkqaIuJrkxal6qpz/WNus3EB1vn+8uLEMHBkZP"];
       # 7.6 GiB of RAM: agent dev servers and nix builds otherwise stall T3 threads or hit the OOM killer.
       # zram (priority 5) takes swap first; the disk swapfile (default priority -2) catches overflow.
       zramSwap.enable = true;
@@ -103,7 +103,7 @@ in {
         # Off until the GitHub App exists: set app.*, add robomp_app_private_key to the sopsFile.
         enable = false;
         repositories = ["heretask/platform"];
-        secrets.sopsFile = ../../../../secrets/hosts/palantir-robomp.yaml;
+        secrets.sopsFile = ../../../../secrets/palantir/robomp.yaml;
         # RomM owns 127.0.0.1:8080.
         listen.port = 8090;
         bot = {

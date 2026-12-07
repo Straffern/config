@@ -12,7 +12,7 @@ in {
       pkgs,
       ...
     }: let
-      homeSecretsFile = inputs.self + "/secrets/homes/${host.name}.yaml";
+      homeSecretsFile = inputs.self + "/secrets/${host.name}/default.yaml";
       toml = (pkgs.formats.toml {}).generate "waldl-config.toml" {
         general.wallpaper_dir = "${config.home.homeDirectory}/Pictures/wallpapers/wallhaven";
         api.key_file = config.sops.secrets.wallhaven_key.path;

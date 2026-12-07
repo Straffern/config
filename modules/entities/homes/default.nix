@@ -10,8 +10,13 @@
       })
       hosts);
 in {
+  # Standalone alex@gronkilous decrypts with its ~/.ssh/id_ed25519 (profiles/standalone-server.nix).
+  # alex@server has no recipient yet: add its key here before it reads any secret.
   den.homes.x86_64-linux =
-    forHosts (_: {})
+    forHosts (host:
+      if host == "gronkilous"
+      then {sopsRecipient = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM1slGLqSddViMkoXndsYpfXT2675lrZk74FUmZpSuh9";}
+      else {})
     // {"alex@server".intoAttr = ["homeConfigurations" "alex"];};
   den.aspects = forHosts (_: {includes = [den.aspects.profiles.standalone-server];});
 }

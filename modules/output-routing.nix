@@ -11,6 +11,8 @@
     den.aspects.tooling.dev-shell
     den.aspects.tooling.vm-smoke
     den.aspects.tooling.treefmt
+    den.aspects.tooling.omniroute-onboard
+    den.aspects.tooling.sops-config
     den.aspects.deployment
   ];
 }

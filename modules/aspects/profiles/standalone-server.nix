@@ -83,7 +83,7 @@ in {
           generateKey = lib.mkForce false;
           sshKeyFile = "${config.home.homeDirectory}/.ssh/id_ed25519";
         };
-        secrets.gh_token.sopsFile = inputs.self + "/secrets/homes/standalone-server.yaml";
+        secrets.gh_token.sopsFile = inputs.self + "/secrets/shared/standalone-server.yaml";
         templates."gh-hosts.yml" = {
           path = "${config.xdg.configHome}/gh/hosts.yml";
           mode = "0600";

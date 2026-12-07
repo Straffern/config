@@ -12,7 +12,10 @@
     };
   };
 
-  den.hosts.x86_64-linux.sonic.users.alex = {};
+  den.hosts.x86_64-linux.sonic.users.alex = {
+    # Home Manager age key (security/sops.nix), not the host's: sonic's secrets are home-scoped.
+    sopsRecipient = "age1yng8uexat0xqyk0u7z0g85jgsta48tx9m87x7vmuq62wawcktpmsxdaxxu";
+  };
 
   den.hosts.x86_64-linux.sonic = {
     deployment = {
@@ -96,9 +99,9 @@
         };
         programs.zsh.sessionVariables.PATH = "$XDG_BIN_HOME:$HOME/go/bin:$HOME/.npm-global/bin:$PATH:$XDG_CACHE_HOME/.bun/bin";
         programs.ssh.includes = [config.sops.secrets.ssh_config.path];
-        sops.secrets.ssh_config.sopsFile = ../../../../secrets/homes/sonic.yaml;
+        sops.secrets.ssh_config.sopsFile = ../../../../secrets/sonic/default.yaml;
         # Read by ~/.omp/agent/extensions/octen-web-search.ts (user-managed omp).
-        sops.secrets.octen_api_key.sopsFile = ../../../../secrets/homes/sonic.yaml;
+        sops.secrets.octen_api_key.sopsFile = ../../../../secrets/sonic/default.yaml;
         # Rootless podman; the rootful Docker-API socket is not enabled on sonic.
         home.sessionVariables.DOCKER_HOST = "unix://$XDG_RUNTIME_DIR/podman/podman.sock";
       };

@@ -25,7 +25,7 @@
       pkgs,
       ...
     }: let
-      hostSecretsFile = inputs.self + "/secrets/hosts/${host.name}.yaml";
+      hostSecretsFile = inputs.self + "/secrets/${host.name}/default.yaml";
       ph = config.sops.placeholder;
       podman = lib.getExe pkgs.podman;
       tailscale = lib.getExe config.services.tailscale.package;

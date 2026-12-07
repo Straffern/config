@@ -12,6 +12,7 @@ in {
   };
 
   den.hosts.x86_64-linux.frostmourne = {
+    sopsRecipient = "age1kjqhsyucjhuw6gazjrjqcuavay6pfgpr8fasltft99vzfdkjdsdsvfx4xv";
     deployment = {
       enable = true;
       sshUser = "alex";

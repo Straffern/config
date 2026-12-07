@@ -30,7 +30,7 @@
               message = "serverAddr must be set when role is 'agent'";
             }
           ];
-          sops.secrets.k3s_token.sopsFile = inputs.self + "/secrets/suites/kubernetes.yaml";
+          sops.secrets.k3s_token.sopsFile = inputs.self + "/secrets/frostmourne/kubernetes.yaml";
           services.k3s = {
             enable = true;
             extraFlags = ''--kubelet-arg "node-ip=0.0.0.0"'';

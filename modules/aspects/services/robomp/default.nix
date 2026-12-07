@@ -243,7 +243,7 @@
       secrets = {
         sopsFile = lib.mkOption {
           type = lib.types.path;
-          default = inputs.self + "/secrets/hosts/${host.name}.yaml";
+          default = inputs.self + "/secrets/${host.name}/robomp.yaml";
           description = "SOPS file containing the App private key, webhook secret, and proxy HMAC key.";
         };
         appPrivateKeyKey = lib.mkOption {
