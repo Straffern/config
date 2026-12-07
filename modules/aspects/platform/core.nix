@@ -134,6 +134,9 @@
         nvd
       ];
       systemd.user.startServices = "sd-switch";
+      # release-26.05 leaks a context-less nixpkgs path into HM's options.json, warning on every
+      # eval; fixed on master by home-manager 5a9d300 (#8942). Drop once backported.
+      manual.manpages.enable = false;
       news = {
         display = "silent";
         json = lib.mkForce {};
