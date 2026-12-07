@@ -24,11 +24,10 @@
             # Passphrase-protected on sonic: ssh-unlock or the first GitHub connection from a terminal
             # loads it into the agent once per login, and agents and jj signing use it from there.
             # Palantir keeps its own passphrase-free key at the same path. Both are registered on GitHub.
+            # No multiplexing: parallel Nix/jj fetches exceed GitHub's per-connection session limit
+            # ("Session open refused by peer") and race on creating the control socket.
             "github.com" = {
               AddKeysToAgent = "yes";
-              ControlMaster = "auto";
-              ControlPath = "~/.ssh/cm-%r@%h:%p";
-              ControlPersist = "10m";
               IdentityFile = "~/.ssh/github";
             };
             # The server key asks for its passphrase on every connection: it never enters the

@@ -18,6 +18,8 @@
       ];
       determinate.enable = true;
       nix = {
+        # Flakes only: drops the dead `/nix/var/nix/profiles/per-user/root/channels` NIX_PATH entry.
+        channel.enable = false;
         settings = {
           auto-optimise-store = true;
           use-xdg-base-directories = true;
@@ -52,6 +54,7 @@
             "https://niri.cachix.org?priority=43"
             "https://cache.numtide.com?priority=46"
             "https://numtide.cachix.org?priority=42"
+            "https://symbolics.cachix.org"
           ];
           # The daemon already trusts `substituters` exactly as written. Flake nixConfig names
           # caches without `?priority=`, so trust the bare URLs too: untrusted users can then opt
@@ -65,6 +68,7 @@
             "niri.cachix.org-1:Wv0OmO7PsuocRKzfDoJ3mulSl7Z6oezYhGhR+3W2964="
             "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
             "numtide.cachix.org-1:2ps1kLBUWjxIneOy1Ik6cQjb41X0iXVXeHigGmycPPE="
+            "symbolics.cachix.org-1:Wdgpxequ4fzP4FAckIf4MqMG9OpNxWz6CttNwiGf4AI="
           ];
         };
       };
