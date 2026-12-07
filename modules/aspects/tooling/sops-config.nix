@@ -157,6 +157,8 @@
     lib.concatLists (lib.mapAttrsToList fromNixos inputs.self.nixosConfigurations)
     ++ lib.concatLists (lib.mapAttrsToList fromHome inputs.self.homeConfigurations);
   keysTsv = lib.concatMapStringsSep "\n" (r: "${r.host}\t${r.secret}\t${r.file}\t${r.key}\t${r.path}") declaredSecrets;
+  # Context-free TSV file: the script reads paths via `${inputs.self}`, which keeps the store reference.
+  keysFile = builtins.toFile "sops-keys.tsv" (builtins.unsafeDiscardStringContext keysTsv);
 in {
   den.schema.host = {lib, ...}: {
     options.sopsRecipient = recipientOption;
@@ -217,7 +219,6 @@ in {
         sops-keys-present =
           pkgs.runCommand "sops-keys-present" {
             nativeBuildInputs = [pkgs.yq-go];
-            keys = keysTsv;
           } ''
             fail=0
             while IFS=$'\t' read -r host secret file key path; do
@@ -225,7 +226,7 @@ in {
                 printf "%s: secret %s missing key %s in %s; add it with: sops set %s '%s' ...\n" "$host" "$secret" "$key" "$file" "$file" "$path"
                 fail=1
               fi
-            done <<< "$keys"
+            done < ${keysFile}
             [ "$fail" = 0 ] || {
               echo "sops-keys-present: declared secret keys are missing from their files (listed above)." >&2
               exit 1
