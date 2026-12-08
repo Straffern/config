@@ -1,6 +1,4 @@
-{den, ...}: let
-  cacheDir = ".local/cache";
-in {
+{den, ...}: {
   den.aspects.desktop.addons.xdg = {
     vmSmoke = [
       {
@@ -15,12 +13,6 @@ in {
       }
     ];
 
-    # uwsm builds the graphical session from /etc/profile, so core.nix's
-    # default would otherwise reach GUI apps and the user manager.
-    nixos = {lib, ...}: {
-      environment.sessionVariables.XDG_CACHE_HOME = lib.mkForce "$HOME/${cacheDir}";
-    };
-
     homeManager = {
       config,
       lib,
@@ -33,7 +25,6 @@ in {
 
       xdg = {
         enable = true;
-        cacheHome = "${config.home.homeDirectory}/${cacheDir}";
         userDirs = {
           enable = true;
           createDirectories = true;
