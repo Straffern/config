@@ -133,7 +133,7 @@ in {
               if shared
               then config.users.users.${agyUser}.group
               else "cliproxyapi";
-            # Shared mode's login bind source is created by systemd before the mount namespace is built.
+            # Shared mode's home stands in for agy's HOME: its .gemini is the mount parent of the login bind.
             StateDirectory =
               ["cliproxyapi"]
               ++ lib.optionals shared ["cliproxyapi/home" "cliproxyapi/home/.gemini"];
@@ -162,7 +162,7 @@ in {
               else true;
             BindPaths = lib.optionals shared [
               "${stateDir}/home:${agyHome}"
-              "-${agyLoginDir}:${agyLoginDir}"
+              "-${agyLoginDir}:${agyHome}/.gemini/antigravity-cli"
             ];
             ProtectSystem = "strict";
             PrivateTmp = true;
