@@ -87,13 +87,14 @@
         den.aspects.apps.clipy
         den.aspects.apps.nwg-displays
         den.aspects.apps.guvcview
-        den.aspects.services.omniroute-tunnel
+        den.aspects.services.loopback-tunnel
       ];
       homeManager = {config, ...}: {
-        # Palantir is the single OmniRoute host; Sonic forwards 127.0.0.1:20128 over Tailscale.
-        services.omnirouteTunnel = {
+        # Palantir is the single OmniRoute host; Sonic forwards its loopback port over Tailscale.
+        services.loopback-tunnel = {
           enable = true;
           host = "palantir";
+          ports = [20128];
         };
         programs.zsh.sessionVariables.PATH = "$XDG_BIN_HOME:$HOME/go/bin:$HOME/.npm-global/bin:$PATH:${config.xdg.cacheHome}/.bun/bin";
         programs.ssh.includes = [config.sops.secrets.ssh_config.path];

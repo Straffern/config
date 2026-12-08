@@ -29,7 +29,7 @@ in {
       den.aspects.development.mutable-source
       den.aspects.cli.neovim
       den.aspects.services.rex
-      den.aspects.services.omniroute-tunnel
+      den.aspects.services.loopback-tunnel
     ];
 
     homeManager = {
@@ -40,7 +40,10 @@ in {
     }: {
       # Keep the home-manager CLI on PATH and aligned with this flake after the first bootstrap.
       programs.home-manager.enable = true;
-      services.omnirouteTunnel.enable = true;
+      services.loopback-tunnel = {
+        enable = true;
+        ports = [20128];
+      };
 
       # Daily switch from the published flake; no local clone needed. Without `#name`,
       # home-manager picks `$USER@$(hostname)`, else `$USER`.

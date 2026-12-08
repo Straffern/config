@@ -59,7 +59,7 @@
   };
 in {
   den.aspects.services.omniroute = {user}: {
-    includes = [den.aspects.virtualization.podman den.aspects.services.omniroute-tunnel-server];
+    includes = [den.aspects.virtualization.podman den.aspects.services.loopback-tunnel-server];
 
     nixos = {
       config,
@@ -84,6 +84,7 @@ in {
       in
         lib.filter (dir: dir != "shared" && builtins.pathExists (secretsDir + "/${dir}/omniroute.yaml")) dirs;
     in {
+      services.loopback-tunnel-server.ports = [port];
       sops.secrets =
         lib.genAttrs ["omniroute_dashboard_password" "omniroute_admin_key"] (_: {sopsFile = hostSecretsFile;})
         // lib.listToAttrs (map (name:

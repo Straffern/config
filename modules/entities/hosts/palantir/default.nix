@@ -84,9 +84,9 @@ in {
         ClientAliveInterval = 30;
         ClientAliveCountMax = 3;
       };
-      # Paste the shared omniroute-tunnel public key here to permit forwarding to Palantir's
-      # 127.0.0.1:20128 OmniRoute port (the matching private key lives in SOPS).
-      services.omnirouteTunnelServer.authorizedKeys = ["ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIP+meqBkqaIuJrkxal6qpz/WNus3EB1vn+8uLEMHBkZP"];
+      # Shared loopback-tunnel public key: permits forwarding to the loopback ports that services on this
+      # host declare (the matching private key lives in SOPS).
+      services.loopback-tunnel-server.authorizedKeys = ["ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIP+meqBkqaIuJrkxal6qpz/WNus3EB1vn+8uLEMHBkZP"];
       # 7.6 GiB of RAM: agent dev servers and nix builds otherwise stall T3 threads or hit the OOM killer.
       # zram (priority 5) takes swap first; the disk swapfile (default priority -2) catches overflow.
       zramSwap.enable = true;

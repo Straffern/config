@@ -74,23 +74,23 @@
 
   # Shared files: the aspect's includers can read them, plus admins.
   sharedAspects = {
-    omniroute = den.aspects.services.omniroute-tunnel;
+    omniroute = den.aspects.services.loopback-tunnel;
     standalone-server = den.aspects.profiles.standalone-server;
+    tunnel = den.aspects.services.loopback-tunnel;
   };
 
   # First match wins, as in sops. Specific rules precede each entity's catch-all.
   rules =
-    lib.concatMap (e:
-      lib.optional (e.scope.hasAspect den.aspects.services.omniroute-tunnel) {
+    lib.concatMap (e: [
+      {
         regex = "^secrets/${e.dir}/omniroute\\.ya?ml$";
         recipients = merge (e.recipients ++ admins ++ readersOf "services.omniroute" den.aspects.services.omniroute);
       }
-      ++ [
-        {
-          regex = "^secrets/${e.dir}/[^/]+\\.ya?ml$";
-          recipients = merge (e.recipients ++ admins);
-        }
-      ])
+      {
+        regex = "^secrets/${e.dir}/[^/]+\\.ya?ml$";
+        recipients = merge (e.recipients ++ admins);
+      }
+    ])
     entities
     ++ lib.mapAttrsToList (name: aspect: {
       regex = "^secrets/shared/${name}\\.ya?ml$";
