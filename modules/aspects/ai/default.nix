@@ -1,6 +1,50 @@
-_: {
+{den, ...}: {
   # AI harness packages come prebuilt from numtide's cache. Following our
   # nixpkgs would change every derivation hash and force source builds, so
   # llm-agents keeps its own nixpkgs pin.
   flake-file.inputs.llm-agents.url = "github:numtide/llm-agents.nix";
+
+  # The default harness set. Each harness is its own aspect so hosts and users can include a subset.
+  den.aspects.ai.includes = [
+    den.aspects.ai.instructions
+    den.aspects.ai.claude-code
+    den.aspects.ai.codex
+    den.aspects.ai.pi
+    den.aspects.ai.opencode
+    den.aspects.ai.autolith
+  ];
+  den.default.includes = [den.aspects.ai];
+
+  # Shared options the harnesses fill in. Declared on every entity rather than inside `ai`, so an
+  # entity that excludes `ai` still evaluates the settings other modules write (omniroute-tunnel's providers).
+  den.default.homeManager = {lib, ...}: {
+    options.dotfiles.ai = {
+      providers = lib.mkOption {
+        type = lib.types.attrsOf (lib.types.submodule {
+          options = {
+            baseUrl = lib.mkOption {
+              type = lib.types.str;
+              description = "OpenAI-compatible base URL of the provider.";
+            };
+            apiKeyFile = lib.mkOption {
+              type = lib.types.str;
+              description = "File holding the provider's API key.";
+            };
+          };
+        });
+        default = {};
+        description = "Model providers, keyed by id, that the AI harnesses can route to.";
+      };
+      skillRoots = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = [];
+        description = "Home-relative directories each skill is linked into, one per harness that scans it.";
+      };
+      ruleDirs = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = [];
+        description = "Home-relative directories the shared rule files are linked into, beside .agents.";
+      };
+    };
+  };
 }

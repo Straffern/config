@@ -112,15 +112,17 @@ in {
           "/nix/store:/nix/store:ro"
           "${profile}:${profile}:ro"
           # The image's `node` shares the user's uid, so the CLIs reuse and refresh the host logins.
-          "${home}/.claude:/home/node/.claude"
-          "${home}/.codex:/home/node/.codex"
+          "${home}/.config/claude:/home/node/.config/claude"
+          "${home}/.config/codex:/home/node/.config/codex"
           "${codexTokenDir}:/run/codex-appserver:ro"
         ];
         environmentFiles = [config.sops.templates."omniroute-env".path];
         environment = {
-          # The image generates its other secrets into the data directory and requires an API key on /v1.
+          # CLI logins live under XDG; CLAUDE_CONFIG_DIR and CODEX_HOME point the containers at the mounts above.
           # The dashboard password and admin key come from omniroute-env.
           PATH = "${profile}/profile/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin";
+          CLAUDE_CONFIG_DIR = "/home/node/.config/claude";
+          CODEX_HOME = "/home/node/.config/codex";
           OMNIROUTE_CODEX_APPSERVER_WS = codexAppServer;
           OMNIROUTE_CODEX_APPSERVER_WS_TOKEN_FILE = "/run/codex-appserver/token";
         };
@@ -134,10 +136,10 @@ in {
         volumes = [
           "/nix/store:/nix/store:ro"
           "${profile}:${profile}:ro"
-          "${home}/.codex:/home/node/.codex"
+          "${home}/.config/codex:/home/node/.config/codex"
           "${codexTokenDir}:/run/codex-appserver"
         ];
-        environment.CODEX_HOME = "/home/node/.codex";
+        environment.CODEX_HOME = "/home/node/.config/codex";
         entrypoint = "/bin/sh";
         cmd = [
           "-c"

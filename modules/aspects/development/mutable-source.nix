@@ -23,7 +23,7 @@
           nvim = f"{login_home}/.config/nvim/lua/config/lazy.lua"
           agents = f"{login_home}/.agents/AGENTS.md"
           repo_nvim = f"{login_home}/.dotfiles/modules/aspects/cli/neovim/_config/config/lazy.lua"
-          repo_agents = f"{login_home}/.dotfiles/modules/aspects/development/ai-harness/_data/AGENTS.md"
+          repo_agents = f"{login_home}/.dotfiles/modules/aspects/ai/_data/AGENTS.md"
           machine.succeed(user_command("mutable status | grep -Fx immutable"))
           machine.succeed(f"readlink {nvim} | grep -E '^/nix/store/'")
           machine.succeed(f"readlink {agents} | grep -E '^/nix/store/'")
@@ -72,7 +72,7 @@
             exec "$generation/activate" --driver-version 1
           ''} ${home.home.activationPackage}";
         })
-      config.home-manager.users;
+      config.home-manager.users or {};
     };
     homeManager = {
       config,
