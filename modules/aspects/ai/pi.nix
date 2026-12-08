@@ -1,16 +1,21 @@
-{den, ...}: {
+_: {
   den.aspects.ai.pi.homeManager = {
-    pkgs,
+    config,
     inputs',
+    lib,
+    pkgs,
     ...
   }: {
-    home.packages = [
-      ((import ./_wrap.nix) {inherit pkgs;} {
-        name = "pi";
-        pkg = inputs'.llm-agents.packages.pi;
-        var = "PI_CODING_AGENT_DIR";
-        sub = "pi/agent";
-      })
-    ];
+    # The wrapped pi, read by cli.jj.assistant for jj-revset-ai. Only defined where ai.pi is enabled.
+    options.dotfiles.ai.packages.pi = lib.mkOption {
+      type = lib.types.package;
+      readOnly = true;
+      description = "The wrapped pi harness.";
+    };
+
+    config = {
+      dotfiles.ai.packages.pi = import ./_pi-package.nix {inherit inputs' pkgs;};
+      home.packages = [config.dotfiles.ai.packages.pi];
+    };
   };
 }

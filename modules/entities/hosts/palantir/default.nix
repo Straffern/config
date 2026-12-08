@@ -46,8 +46,12 @@ in {
         den.aspects.profiles.development-core
         den.aspects.cli.ssh-forwarded-agent
       ];
-      homeManager = {lib, ...}: {
-        programs.zsh.sessionVariables.PATH = "$HOME/.local/bin:$XDG_CACHE_HOME/.bun/bin:$HOME/.npm-global/bin:$PATH";
+      homeManager = {
+        config,
+        lib,
+        ...
+      }: {
+        programs.zsh.sessionVariables.PATH = "$HOME/.local/bin:${config.xdg.cacheHome}/.bun/bin:$HOME/.npm-global/bin:$PATH";
         # Palantir's own GitHub key: ~/.ssh/github is generated here, passphrase-free and never leaves
         # the host, so T3 and other agents reach GitHub and sign while Alex is disconnected. Git
         # signs with the private key file because no agent holds it.

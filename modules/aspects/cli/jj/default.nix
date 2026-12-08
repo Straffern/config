@@ -7,11 +7,10 @@
     inputs'.jjui.packages.jjui.overrideAttrs (old: {
       patches = (old.patches or []) ++ [./_patches/jjui-ai-revset.patch];
     });
-  jj-revset-ai = inputs': pkgs: model:
+  jj-revset-ai = inputs': pkgs: model: pi:
     pkgs.callPackage ./_package/jj-revset-ai.nix {
-      inherit model;
+      inherit model pi;
       jujutsu = inputs'.unstable.legacyPackages.jujutsu;
-      pi = inputs'.llm-agents.packages.pi;
     };
   lumen = pkgs: pkgs.callPackage ./_package/lumen.nix {src = inputs.lumen;};
   jj-starship = pkgs: pkgs.callPackage ./_package/jj-starship.nix {};
@@ -39,9 +38,7 @@ in {
     };
 
     jj = {
-      includes = [
-        den.aspects.cli.lumen
-      ];
+      includes = [den.aspects.cli.lumen den.aspects.cli.jj.assistant];
       nixos.environment.etc."watchman.json".text = builtins.toJSON {
         root_files = [".jj"];
         enforce_root_files = true;
@@ -54,10 +51,7 @@ in {
         lib,
         pkgs,
         ...
-      }: let
-        models = config.dotfiles.ai.models;
-        revsetAi = jj-revset-ai inputs' pkgs models.jjRevset;
-      in {
+      }: {
         options.dotfiles.ai.models = {
           jjAsk = lib.mkOption {
             type = lib.types.str;
@@ -77,14 +71,8 @@ in {
             pkgs.watchman
             pkgs.difftastic
             (jjui inputs')
-            revsetAi
             (jj-starship pkgs)
           ];
-
-          xdg.configFile."jjui/config.toml".text = ''
-            [revset]
-            ai_command = "${revsetAi}/bin/jj-revset-ai"
-          '';
 
           programs.zsh.initContent = lib.mkAfter ''
             # jj - route `jj help flow ...` to the flow wrapper without changing
@@ -98,11 +86,6 @@ in {
                 command jj "$@"
               fi
             }
-
-            source ${import ./_config/jj-ask.nix {
-              inherit pkgs;
-              model = models.jjAsk;
-            }}
           '';
 
           programs.starship.settings = {
@@ -271,6 +254,37 @@ in {
 
       packages = {pkgs, ...}: {
         jj-starship = jj-starship pkgs;
+      };
+
+      # AI commands, available wherever the pi harness is: ai.pi publishes the wrapped pi as dotfiles.ai.packages.pi.
+      # The option declarations stay in cli.jj so hosts can set them anywhere.
+      assistant = {
+        homeManager = {
+          config,
+          inputs',
+          lib,
+          pkgs,
+          ...
+        }: let
+          models = config.dotfiles.ai.models;
+          pi = config.dotfiles.ai.packages.pi or null;
+          revsetAi = jj-revset-ai inputs' pkgs models.jjRevset pi;
+        in
+          lib.mkIf (pi != null) {
+            home.packages = [revsetAi];
+
+            xdg.configFile."jjui/config.toml".text = ''
+              [revset]
+              ai_command = "${revsetAi}/bin/jj-revset-ai"
+            '';
+
+            programs.zsh.initContent = lib.mkAfter ''
+              source ${import ./_config/jj-ask.nix {
+                inherit pkgs;
+                model = models.jjAsk;
+              }}
+            '';
+          };
       };
     };
 
