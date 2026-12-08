@@ -8,7 +8,9 @@
 #   user service on the private Unix socket, plus an embedded Tailscale node (tsnet) named after the
 #   machine. Lingering needs one `loginctl enable-linger` as root.
 # On a host whose login server is running, the account server is still supervised by a user unit
-# on the same socket the login server reuses, and no second Tailscale node is started.
+# on the same socket the login server reuses, and no second Tailscale node is started. The login
+# server waits at start for that socket, so a client admitted at boot cannot make it spawn its own
+# account server first, which would hold the socket and keep the unit from binding.
 {
   den,
   inputs,
@@ -21,7 +23,17 @@
 
   den.aspects.services.rex = {user, ...}: {
     includes = [den.aspects.services.tailscale];
-    nixos = {
+    nixos = {pkgs, ...}: let
+      # The account server's socket lives under the user's runtime directory, /run/user/<uid>. The uid
+      # is resolved when the unit starts, so nothing depends on a fixed uid being configured.
+      waitForSocket = pkgs.writeShellScript "rex-wait-for-socket" ''
+        for _ in $(${pkgs.coreutils}/bin/seq 150); do
+          [ -S "$1" ] && exit 0
+          ${pkgs.coreutils}/bin/sleep 0.2
+        done
+        echo "rex-login-server: $1 not ready after 30s; starting anyway" >&2
+      '';
+    in {
       imports = [inputs.rex.nixosModules.default];
       services.rex.loginServer = {
         enable = true;
@@ -29,6 +41,13 @@
         tailscaleServe.enable = true;
       };
       users.users.${user.userName}.linger = true;
+      # Never fails the unit: on timeout the login server starts as before, and a broken user unit
+      # shows up in its own status.
+      systemd.services.rex-login-server.serviceConfig.ExecStartPre = [
+        (pkgs.writeShellScript "rex-login-wait-${user.userName}" ''
+          exec ${waitForSocket} "/run/user/$(${pkgs.coreutils}/bin/id -u ${user.userName})/rex/server.sock"
+        '')
+      ];
     };
     homeManager = {
       config,
