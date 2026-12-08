@@ -74,6 +74,23 @@
         "type": "github"
       }
     },
+    "cliproxy-antigravity": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796642465,
+        "narHash": "sha256-Dn6VWZvB4dNferc1WkuxPDfVRpPaqpb4Nw7TcsB0z10=",
+        "owner": "adeebahmad01",
+        "repo": "cliproxy-antigravity",
+        "rev": "5624491837fb1c62c5b4f424d94c083225caaf82",
+        "type": "github"
+      },
+      "original": {
+        "owner": "adeebahmad01",
+        "ref": "v0.10.0",
+        "repo": "cliproxy-antigravity",
+        "type": "github"
+      }
+    },
     "crate2nix": {
       "flake": false,
       "locked": {
@@ -1580,6 +1597,7 @@
     },
     "root": {
       "inputs": {
+        "cliproxy-antigravity": "cliproxy-antigravity",
         "dank-greeter": "dank-greeter",
         "dankcalendar": "dankcalendar",
         "danksearch": "danksearch",

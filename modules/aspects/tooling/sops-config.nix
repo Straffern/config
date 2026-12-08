@@ -87,6 +87,10 @@
         recipients = merge (e.recipients ++ admins ++ readersOf "services.omniroute" den.aspects.services.omniroute);
       }
       {
+        regex = "^secrets/${e.dir}/cliproxy\\.ya?ml$";
+        recipients = merge (e.recipients ++ admins ++ readersOf "services.cliproxy" den.aspects.services.cliproxy);
+      }
+      {
         regex = "^secrets/${e.dir}/[^/]+\\.ya?ml$";
         recipients = merge (e.recipients ++ admins);
       }

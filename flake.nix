@@ -4,6 +4,10 @@
   outputs = inputs: builtins.removeAttrs (inputs.flake-parts.lib.mkFlake {inherit inputs;} (inputs.import-tree ./modules)) ["overlays"];
 
   inputs = {
+    cliproxy-antigravity = {
+      url = "github:adeebahmad01/cliproxy-antigravity/v0.10.0";
+      flake = false;
+    };
     dank-greeter = {
       url = "github:AvengeMedia/dank-greeter";
       inputs.nixpkgs.follows = "unstable";

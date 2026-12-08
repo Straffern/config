@@ -31,6 +31,7 @@ in {
       den.aspects.services.tern-remote
       den.aspects.services.rex
       den.aspects.services.omniroute
+      den.aspects.services.cliproxy
       den.aspects.services.romm
       den.aspects.platform.user-limits
       den.aspects.services.cache-reclaim
@@ -87,6 +88,8 @@ in {
       # Shared loopback-tunnel public key: permits forwarding to the loopback ports that services on this
       # host declare (the matching private key lives in SOPS).
       services.loopback-tunnel-server.authorizedKeys = ["ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIP+meqBkqaIuJrkxal6qpz/WNus3EB1vn+8uLEMHBkZP"];
+      # The proxy shares alex's signed-in agy login (services.cliproxy.agyUser).
+      services.cliproxy.agyUser = "alex";
       # 7.6 GiB of RAM: agent dev servers and nix builds otherwise stall T3 threads or hit the OOM killer.
       # zram (priority 5) takes swap first; the disk swapfile (default priority -2) catches overflow.
       zramSwap.enable = true;
