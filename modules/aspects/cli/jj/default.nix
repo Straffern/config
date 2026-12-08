@@ -38,7 +38,7 @@ in {
     };
 
     jj = {
-      includes = [den.aspects.cli.lumen den.aspects.cli.jj.assistant];
+      includes = [den.aspects.cli.lumen];
       nixos.environment.etc."watchman.json".text = builtins.toJSON {
         root_files = [".jj"];
         enforce_root_files = true;
@@ -52,19 +52,6 @@ in {
         pkgs,
         ...
       }: {
-        options.dotfiles.ai.models = {
-          jjAsk = lib.mkOption {
-            type = lib.types.str;
-            default = "openai-codex/gpt-6.1-sol:low";
-            description = "pi model used by the `jj?` zsh command.";
-          };
-          jjRevset = lib.mkOption {
-            type = lib.types.str;
-            default = "openai-codex/gpt-6.1-sol:low";
-            description = "pi model used by jj-revset-ai (jjui AI revsets).";
-          };
-        };
-
         config = {
           home.packages = [
             inputs'.unstable.legacyPackages.jujutsu
@@ -256,8 +243,8 @@ in {
         jj-starship = jj-starship pkgs;
       };
 
-      # AI commands, available wherever the pi harness is: ai.pi publishes the wrapped pi as dotfiles.ai.packages.pi.
-      # The option declarations stay in cli.jj so hosts can set them anywhere.
+      # AI commands. ai.pi includes this aspect. Without cli.jj, it only installs the revset helper and
+      # the jj? function, and neither runs without jj.
       assistant = {
         homeManager = {
           config,
@@ -267,10 +254,22 @@ in {
           ...
         }: let
           models = config.dotfiles.ai.models;
-          pi = config.dotfiles.ai.packages.pi or null;
-          revsetAi = jj-revset-ai inputs' pkgs models.jjRevset pi;
-        in
-          lib.mkIf (pi != null) {
+          revsetAi = jj-revset-ai inputs' pkgs models.jjRevset (import ../../ai/_packages.nix {inherit inputs' pkgs;}).pi;
+        in {
+          options.dotfiles.ai.models = {
+            jjAsk = lib.mkOption {
+              type = lib.types.str;
+              default = "openai-codex/gpt-6.1-sol:low";
+              description = "pi model used by the `jj?` zsh command.";
+            };
+            jjRevset = lib.mkOption {
+              type = lib.types.str;
+              default = "openai-codex/gpt-6.1-sol:low";
+              description = "pi model used by jj-revset-ai (jjui AI revsets).";
+            };
+          };
+
+          config = {
             home.packages = [revsetAi];
 
             xdg.configFile."jjui/config.toml".text = ''
@@ -285,6 +284,7 @@ in {
               }}
             '';
           };
+        };
       };
     };
 
