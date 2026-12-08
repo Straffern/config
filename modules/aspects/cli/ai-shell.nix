@@ -71,7 +71,6 @@
       '';
     };
 in {
-  den.aspects.cli.ai-shell.includes = [den.aspects.ai.pi];
   den.aspects.cli.ai-shell.homeManager = {
     config,
     lib,
