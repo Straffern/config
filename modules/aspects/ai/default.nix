@@ -13,6 +13,7 @@
     den.aspects.ai.opencode
     den.aspects.ai.autolith
     den.aspects.ai.omp
+    den.aspects.ai.skills
   ];
   den.default.includes = [den.aspects.ai];
 

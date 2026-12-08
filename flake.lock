@@ -1489,6 +1489,22 @@
         "type": "github"
       }
     },
+    "pstack": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796707153,
+        "narHash": "sha256-5uRbkX4qJ+I1gruUCcsTYpYST9O64/nj+ZO2m85Vn+A=",
+        "owner": "backnotprop",
+        "repo": "pstack",
+        "rev": "16c0dd4f8ba0b3a56e73216298948df6950f2d55",
+        "type": "github"
+      },
+      "original": {
+        "owner": "backnotprop",
+        "repo": "pstack",
+        "type": "github"
+      }
+    },
     "quickshell": {
       "inputs": {
         "nixpkgs": [
@@ -1594,6 +1610,7 @@
         "noctalia": "noctalia",
         "noctalia-greeter": "noctalia-greeter",
         "omp-role-routing": "omp-role-routing",
+        "pstack": "pstack",
         "quickshell": "quickshell",
         "quickshell-overview": "quickshell-overview",
         "rex": "rex",
