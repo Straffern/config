@@ -1,13 +1,10 @@
 ;;;; Personal Autolith configuration, evaluated in the AUTOLITH package.
 
-;;; OmniRoute fronts the Claude Code and other subscriptions on this host.
-;;; Store its API key once with `autolith auth omniroute`; `(models :provider "omniroute")`
-;;; refreshes the list after connecting a provider in the dashboard.
-(register-openai-compatible-provider
- :name            "omniroute"
- :description     "OmniRoute"
- :endpoint        "http://127.0.0.1:20128/v1/chat/completions"
- :models-endpoint "http://127.0.0.1:20128/v1/models")
+;;; Providers come from dotfiles.ai.providers (generated providers.lisp). Keys are stored with
+;;; `autolith auth <provider>` by the autolith-auth-<provider> user units.
+(let ((file (probe-file (uiop:xdg-config-home "autolith/providers.lisp"))))
+  (when file
+    (load file)))
 
 ;;; pstack trial: see pstack.lisp. Control it with (pstack). Delete this form to remove it.
 (let ((file (or (probe-file (uiop:xdg-config-home "autolith/pstack.lisp"))
