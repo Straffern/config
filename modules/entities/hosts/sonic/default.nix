@@ -87,15 +87,12 @@
         den.aspects.apps.clipy
         den.aspects.apps.nwg-displays
         den.aspects.apps.guvcview
-        den.aspects.services.loopback-tunnel
+        den.aspects.services.cliproxy-client
       ];
       homeManager = {config, ...}: {
-        # Palantir is the single OmniRoute host; Sonic forwards its loopback port over Tailscale.
-        services.loopback-tunnel = {
-          enable = true;
-          host = "palantir";
-          ports = [20128];
-        };
+        # Palantir serves CLIProxyAPI; Sonic reaches its loopback port over Tailscale.
+        services.cliproxy-client.dir = "sonic";
+        services.loopback-tunnel.host = "palantir";
         programs.zsh.sessionVariables.PATH = "$XDG_BIN_HOME:$HOME/go/bin:$HOME/.npm-global/bin:$PATH:${config.xdg.cacheHome}/.bun/bin";
         programs.ssh.includes = [config.sops.secrets.ssh_config.path];
         sops.secrets.ssh_config.sopsFile = ../../../../secrets/sonic/default.yaml;

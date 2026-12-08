@@ -74,7 +74,7 @@
 
   # Shared files: the aspect's includers can read them, plus admins.
   sharedAspects = {
-    omniroute = den.aspects.services.loopback-tunnel;
+    omniroute = den.aspects.services.omniroute;
     standalone-server = den.aspects.profiles.standalone-server;
     tunnel = den.aspects.services.loopback-tunnel;
   };

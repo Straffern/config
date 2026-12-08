@@ -30,7 +30,6 @@ in {
       den.aspects.profiles.server
       den.aspects.services.tern-remote
       den.aspects.services.rex
-      den.aspects.services.omniroute
       den.aspects.services.cliproxy
       den.aspects.services.romm
       den.aspects.platform.user-limits
@@ -46,6 +45,7 @@ in {
       includes = [
         den.aspects.profiles.development-core
         den.aspects.cli.ssh-forwarded-agent
+        den.aspects.ai.agy
       ];
       homeManager = {
         config,

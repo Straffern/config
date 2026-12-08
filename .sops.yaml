@@ -14,7 +14,6 @@ creation_rules:
       - age:
           - age1kjqhsyucjhuw6gazjrjqcuavay6pfgpr8fasltft99vzfdkjdsdsvfx4xv # frostmourne entity
           - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJhTYisdHd7YcoN8MbBduHSnJthNpEvFum2rmLuS4LwV # admin
-          - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBzoDrRqVUTZ22qCTAh9aIWr6QTPMPzgIj5PviwFRzOC # includes services.omniroute
   - path_regex: '^secrets/frostmourne/cliproxy\.ya?ml$'
     key_groups:
       - age:
@@ -29,7 +28,7 @@ creation_rules:
   - path_regex: '^secrets/palantir/omniroute\.ya?ml$'
     key_groups:
       - age:
-          - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBzoDrRqVUTZ22qCTAh9aIWr6QTPMPzgIj5PviwFRzOC # palantir entity, includes services.omniroute
+          - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBzoDrRqVUTZ22qCTAh9aIWr6QTPMPzgIj5PviwFRzOC # palantir entity
           - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJhTYisdHd7YcoN8MbBduHSnJthNpEvFum2rmLuS4LwV # admin
   - path_regex: '^secrets/palantir/cliproxy\.ya?ml$'
     key_groups:
@@ -46,7 +45,6 @@ creation_rules:
       - age:
           - age1yng8uexat0xqyk0u7z0g85jgsta48tx9m87x7vmuq62wawcktpmsxdaxxu # sonic user alex
           - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJhTYisdHd7YcoN8MbBduHSnJthNpEvFum2rmLuS4LwV # admin
-          - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBzoDrRqVUTZ22qCTAh9aIWr6QTPMPzgIj5PviwFRzOC # includes services.omniroute
   - path_regex: '^secrets/sonic/cliproxy\.ya?ml$'
     key_groups:
       - age:
@@ -63,7 +61,6 @@ creation_rules:
       - age:
           - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM1slGLqSddViMkoXndsYpfXT2675lrZk74FUmZpSuh9 # gronkilous entity
           - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJhTYisdHd7YcoN8MbBduHSnJthNpEvFum2rmLuS4LwV # admin
-          - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBzoDrRqVUTZ22qCTAh9aIWr6QTPMPzgIj5PviwFRzOC # includes services.omniroute
   - path_regex: '^secrets/gronkilous/cliproxy\.ya?ml$'
     key_groups:
       - age:
@@ -79,8 +76,6 @@ creation_rules:
     key_groups:
       - age:
           - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJhTYisdHd7YcoN8MbBduHSnJthNpEvFum2rmLuS4LwV # admin
-          - age1yng8uexat0xqyk0u7z0g85jgsta48tx9m87x7vmuq62wawcktpmsxdaxxu # includes omniroute aspect
-          - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM1slGLqSddViMkoXndsYpfXT2675lrZk74FUmZpSuh9 # includes omniroute aspect
   - path_regex: '^secrets/shared/standalone-server\.ya?ml$'
     key_groups:
       - age:
