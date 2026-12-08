@@ -71,7 +71,8 @@
       '';
     };
 in {
-  den.aspects.cli.ai-shell.homeManager = {
+  # The `ai` zsh command. ai.pi includes this aspect; cli.zsh does not, since the command needs pi.
+  den.aspects.cli.zsh.assistant.homeManager = {
     config,
     lib,
     pkgs,

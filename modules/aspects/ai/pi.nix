@@ -1,6 +1,6 @@
 {den, ...}: {
   den.aspects.ai.pi = {
-    includes = [den.aspects.cli.jj.assistant den.aspects.cli.ai-shell];
+    includes = [den.aspects.cli.jj.assistant den.aspects.cli.zsh.assistant];
     homeManager = {
       inputs',
       pkgs,
