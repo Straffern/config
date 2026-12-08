@@ -1,0 +1,186 @@
+modelRoles:
+  slow: anthropic/claude-fable-5-2:high
+  smol: anthropic/claude-haiku-5-5:medium
+  commit: openai-codex/gpt-6-luna:off
+  plan: anthropic/claude-opus-5-5:xhigh
+  task: anthropic/claude-opus-5-5:medium
+  advisor: openai-codex/gpt-6.2-astra:medium
+  default: anthropic/claude-opus-5-5:low
+  tiny: openai-codex/gpt-6-luna:off
+  vision: openai-codex/gpt-5.6-sol:medium
+  web: web/exa
+  pstack_panel_b: openai-codex/gpt-6.2-astra:medium
+  pstack_panel_c: openai-codex/gpt-6.2-sol:high
+hideThinkingBlock: true
+task:
+  disabledAgents:
+    - designer
+  eager: preferred
+  prewalk: true
+  agentPrewalk: {}
+  isolation:
+    enabled: true
+  perCallModel: "on"
+statusLine:
+  preset: default
+  separator: powerline-thin
+  showHookStatus: true
+display:
+  showTokenUsage: true
+  cacheMissMarker: true
+  toolActivity: concise
+memories:
+  enabled: true
+python:
+  toolMode: bash-only
+  kernelMode: session
+async:
+  enabled: true
+notebook:
+  enabled: false
+bashInterceptor:
+  enabled: true
+disabledProviders:
+  - omp-managed
+  - builtin-defaults
+edit:
+  mode: hashline
+  streamingAbort: false
+  hashlineAutoDropPureInsertDuplicates: false
+read:
+  explorechunks: true
+  prosechunks: true
+ttsr:
+  repeatMode: after-gap
+  repeatGap: 20
+  contextMode: discard
+compaction:
+  idleEnabled: true
+  thresholdPercent: 80
+  thresholdTokens: 300000
+  handoffSaveToDisk: true
+  methodOrder:
+    - handoff
+    - remote
+    - soft
+  idleTimeoutSeconds: 3600
+renderMermaid:
+  enabled: false
+lsp:
+  formatOnWrite: false
+dev:
+  autoqaConsent: granted
+tools:
+  artifactSpillThreshold: 10
+  artifactTailBytes: 5
+  artifactTailLines: 250
+  intentTracing: false
+browser:
+  enabled: false
+  cmux: false
+theme:
+  dark: titanium
+  light: light
+symbolPreset: nerd
+clearOnShrink: false
+debug:
+  enabled: false
+github:
+  enabled: true
+eval:
+  py: true
+  js: true
+recipe:
+  enabled: false
+memory:
+  backend: sharpshooter
+branchSummary:
+  enabled: true
+treeFilterMode: no-tools
+bash:
+  autoBackground:
+    enabled: true
+checkpoint:
+  enabled: false
+plan:
+  enabled: false
+setupVersion: 3
+tui:
+  textSizing: true
+  scrollbackRebuild: true
+  tight: true
+autolearn:
+  enabled: false
+mnemopi:
+  polyphonicRecall: true
+  enhancedRecall: true
+  proactiveLinking: true
+speechgen:
+  enabled: false
+speech:
+  enabled: false
+secrets:
+  enabled: on
+defaultThinkingLevel: auto
+codexResets:
+  autoRedeem5h: "yes"
+  autoRedeemWeekly: "yes"
+claudeResets:
+  autoRedeem5h: "no"
+  autoRedeemWeekly: "no"
+cycleOrder:
+  - smol
+  - default
+  - slow
+textVerbosity: low
+prewalk:
+  enabled: false
+astGrep:
+  enabled: true
+computer:
+  enabled: false
+composer:
+  shape: borderless
+magicKeywords:
+  ultrathink: false
+exa:
+  enabled: true
+retry:
+  fallbackChains:
+    openai-codex/*:
+      - anthropic/claude-opus-5-5
+    web:
+      - web/perplexity
+      - google/gemini-2.5-flash
+      - anthropic/claude-haiku-4-5
+      - openai-codex/gpt-5.6-luna
+      - xai/grok-4.5
+      - web/zai
+      - web/tinyfish
+      - web/jina
+      - web/kagi
+      - web/tavily
+      - web/firecrawl
+      - web/brave
+      - web/kimi
+      - web/parallel
+      - web/synthetic
+      - web/searxng
+      - web/startpage
+      - web/duckduckgo
+      - web/ecosia
+      - web/google
+      - web/mojeek
+      - web/public
+      - google-antigravity/gemini-2.5-flash
+      - openai-codex/gpt-5.6-sol
+      - xai-oauth/grok-4.5
+      - web/ollama
+ida:
+  enabled: false
+worktree:
+  cleanSource: true
+  onStart: "off"
+  onExit: remove
+terminal:
+  showImages: true

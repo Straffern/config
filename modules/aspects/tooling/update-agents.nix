@@ -8,6 +8,7 @@
     autolith = "autolith";
     claude-code = "claude-code";
     codex = "codex";
+    omp = "omp";
     opencode = "opencode2";
     pi = "pi";
   };

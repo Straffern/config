@@ -120,6 +120,13 @@ in {
       };
 
       config = lib.mkIf cfg.enable {
+        dotfiles.ai.providers = lib.optionalAttrs (clientFile != null && builtins.pathExists clientFile) {
+          omniroute = {
+            baseUrl = "http://127.0.0.1:${toString cfg.localPort}/v1";
+            apiKeyFile = config.sops.secrets.omniroute_api_key.path;
+          };
+        };
+
         sops.secrets =
           {
             ${cfg.identitySecretKey} = {

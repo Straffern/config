@@ -1,0 +1,56 @@
+{
+  den,
+  inputs,
+  ...
+}: {
+  flake-file.inputs.omp-role-routing = {
+    url = "github:Straffern/omp-role-routing";
+    flake = false;
+  };
+
+  den.aspects.ai.omp = {
+    includes = [den.aspects.development.mutable-source];
+    homeManager = {
+      config,
+      inputs',
+      lib,
+      pkgs,
+      ...
+    }: let
+      writable = import ./_writable.nix {inherit config lib;};
+      providers = config.dotfiles.ai.providers;
+    in
+      lib.mkMerge [
+        {
+          home.packages = [(import ./_packages.nix {inherit inputs' pkgs;}).omp];
+          dotfiles.ai.ruleDirs = [".config/omp/agent/rules"];
+
+          # omp uses its XDG data, state and cache dirs only when they already exist.
+          home.activation.ompDirs = lib.hm.dag.entryAfter ["writeBoundary"] ''
+            mkdir -p -m 0700 ${lib.escapeShellArgs [
+              "${config.xdg.configHome}/omp"
+              "${config.xdg.dataHome}/omp"
+              "${config.xdg.stateHome}/omp"
+              "${config.xdg.cacheHome}/omp"
+            ]}
+          '';
+
+          xdg.configFile."omp/agent/extensions/role-routing.ts".source = "${inputs.omp-role-routing}/extensions/role-routing.ts";
+        }
+        (writable "omp-config" {
+          ".config/omp/agent/config.yml" = ./_data/omp-config.yml;
+        })
+        (lib.mkIf (providers != {}) {
+          home.file.".config/omp/agent/models.yml".source = (pkgs.formats.yaml {}).generate "omp-models.yml" {
+            providers =
+              lib.mapAttrs (_: p: {
+                inherit (p) baseUrl;
+                api = "openai-completions";
+                apiKey = "!cat ${p.apiKeyFile}";
+              })
+              providers;
+          };
+        })
+      ];
+  };
+}

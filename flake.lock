@@ -1473,6 +1473,22 @@
         "type": "github"
       }
     },
+    "omp-role-routing": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796636483,
+        "narHash": "sha256-LtPo1BxCIx+YmJ0R9TLUbe8CB2G3dziM0EL1JO9pAV0=",
+        "owner": "Straffern",
+        "repo": "omp-role-routing",
+        "rev": "9bde35a8ff91a1e120a5671e42c425df62e13c35",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Straffern",
+        "repo": "omp-role-routing",
+        "type": "github"
+      }
+    },
     "quickshell": {
       "inputs": {
         "nixpkgs": [
@@ -1577,6 +1593,7 @@
         "nixpkgs-lib": "nixpkgs-lib_3",
         "noctalia": "noctalia",
         "noctalia-greeter": "noctalia-greeter",
+        "omp-role-routing": "omp-role-routing",
         "quickshell": "quickshell",
         "quickshell-overview": "quickshell-overview",
         "rex": "rex",

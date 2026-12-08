@@ -81,6 +81,10 @@
     nixpkgs-lib.url = "github:nix-community/nixpkgs.lib";
     noctalia.url = "github:noctalia-dev/noctalia/cachix";
     noctalia-greeter.url = "github:noctalia-dev/noctalia-greeter";
+    omp-role-routing = {
+      url = "github:Straffern/omp-role-routing";
+      flake = false;
+    };
     quickshell = {
       url = "github:quickshell-mirror/quickshell/v0.3.2";
       inputs.nixpkgs.follows = "unstable";

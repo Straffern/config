@@ -12,6 +12,7 @@
     den.aspects.ai.pi
     den.aspects.ai.opencode
     den.aspects.ai.autolith
+    den.aspects.ai.omp
   ];
   den.default.includes = [den.aspects.ai];
 
