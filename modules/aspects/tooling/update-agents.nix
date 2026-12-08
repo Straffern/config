@@ -5,6 +5,7 @@
 }: let
   # The llm-agents package behind each AI harness aspect.
   harnessPackages = {
+    agy = "antigravity-cli";
     autolith = "autolith";
     claude-code = "claude-code";
     codex = "codex";
