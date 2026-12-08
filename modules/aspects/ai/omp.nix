@@ -18,7 +18,8 @@
       ...
     }: let
       writable = import ./_writable.nix {inherit config lib;};
-      providers = config.dotfiles.ai.providers;
+      # omp speaks OpenAI Chat Completions to custom providers.
+      providers = lib.filterAttrs (_: p: p.apis.openai-chat != null) config.dotfiles.ai.providers;
     in
       lib.mkMerge [
         {
@@ -44,7 +45,7 @@
           home.file.".config/omp/agent/models.yml".source = (pkgs.formats.yaml {}).generate "omp-models.yml" {
             providers =
               lib.mapAttrs (_: p: {
-                inherit (p) baseUrl;
+                baseUrl = p.apis.openai-chat;
                 api = "openai-completions";
                 apiKey = "!cat ${p.apiKeyFile}";
               })

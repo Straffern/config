@@ -96,7 +96,7 @@ in {
       # Palantir's own client key is the OmniRoute provider its harnesses route through.
       home-manager.users.${user.userName}.dotfiles.ai.providers = lib.optionalAttrs (lib.elem host.name clientNames) {
         omniroute = {
-          baseUrl = "http://127.0.0.1:${toString port}/v1";
+          apis.openai-chat = "http://127.0.0.1:${toString port}/v1";
           apiKeyFile = config.sops.secrets."omniroute_client_${host.name}".path;
         };
       };

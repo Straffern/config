@@ -18,19 +18,38 @@
   den.default.includes = [den.aspects.ai];
 
   # Shared options the harnesses fill in. Declared on every entity rather than inside `ai`, so an
-  # entity that excludes `ai` still evaluates the settings other modules write (omniroute-tunnel's providers).
+  # entity that excludes `ai` still evaluates the settings other modules write (a proxy client's providers).
   den.default.homeManager = {lib, ...}: {
     options.dotfiles.ai = {
+      # Providers are described by the APIs they serve; each harness maps the flavours it speaks.
       providers = lib.mkOption {
         type = lib.types.attrsOf (lib.types.submodule {
           options = {
-            baseUrl = lib.mkOption {
-              type = lib.types.str;
-              description = "OpenAI-compatible base URL of the provider.";
-            };
             apiKeyFile = lib.mkOption {
               type = lib.types.str;
               description = "File holding the provider's API key.";
+            };
+            apis = {
+              openai-chat = lib.mkOption {
+                type = lib.types.nullOr lib.types.str;
+                default = null;
+                description = "OpenAI Chat Completions base URL, ending in /v1.";
+              };
+              openai-responses = lib.mkOption {
+                type = lib.types.nullOr lib.types.str;
+                default = null;
+                description = "OpenAI Responses base URL, ending in /v1.";
+              };
+              anthropic = lib.mkOption {
+                type = lib.types.nullOr lib.types.str;
+                default = null;
+                description = "Anthropic Messages base URL, without /v1.";
+              };
+              gemini = lib.mkOption {
+                type = lib.types.nullOr lib.types.str;
+                default = null;
+                description = "Gemini base URL, without /v1beta.";
+              };
             };
           };
         });
