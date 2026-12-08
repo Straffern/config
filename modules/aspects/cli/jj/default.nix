@@ -30,10 +30,6 @@ in {
       url = "github:idursun/jjui/v0.10.12";
       inputs.nixpkgs.follows = "unstable";
     };
-    llm-agents = {
-      url = "github:numtide/llm-agents.nix";
-      inputs.nixpkgs.follows = "unstable";
-    };
   };
   den.aspects.cli = {
     lumen = {

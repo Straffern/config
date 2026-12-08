@@ -54,10 +54,7 @@
       url = "github:idursun/jjui/v0.10.12";
       inputs.nixpkgs.follows = "unstable";
     };
-    llm-agents = {
-      url = "github:numtide/llm-agents.nix";
-      inputs.nixpkgs.follows = "unstable";
-    };
+    llm-agents.url = "github:numtide/llm-agents.nix";
     lumen = {
       url = "github:jnsahaj/lumen/v2.32.0";
       flake = false;
