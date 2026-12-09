@@ -7,7 +7,8 @@
   inherit (config.repository) flake;
 in {
   # Alex's standalone Home Manager for servers whose NixOS config lives elsewhere: the shell and
-  # tools of Sonic, without the desktop or AI harness. Homes in modules/entities/homes include it.
+  # tools of Sonic, without the desktop. AI harnesses arrive through den.default (aspects/ai).
+  # Homes in modules/entities/homes include it.
   den.aspects.profiles.standalone-server = {
     includes = [
       den.aspects.security.sops
@@ -53,8 +54,9 @@ in {
           Type = "oneshot";
           # User services get a minimal PATH; home-manager calls nix, and nix fetches with git.
           Environment = "PATH=${lib.makeBinPath [pkgs.nix pkgs.git]}";
-          # --refresh skips Nix's cached resolution of the branch.
-          ExecStart = "${lib.getExe config.programs.home-manager.package} switch --refresh --flake ${flake}";
+          # --refresh skips Nix's cached resolution of the branch. -b renames a pre-existing file
+          # at a newly managed path to <file>.hm-backup; without it one such file fails every run.
+          ExecStart = "${lib.getExe config.programs.home-manager.package} switch --refresh -b hm-backup --flake ${flake}";
         };
       };
       systemd.user.timers.home-manager-auto-upgrade = {
