@@ -77,6 +77,8 @@ in {
       # Moved from the shared podman aspect so only palantir keeps rootful docker socket access.
       virtualisation.podman.dockerSocket.enable = true;
       users.users.alex.extraGroups = ["podman"];
+      # Activation moves whatever unmanaged file is in the way of a new link to `<file>.hm-backup` instead of failing.
+      home-manager.backupFileExtension = "hm-backup";
       services.journald.extraConfig = "SystemMaxUse=500M";
       # A client that vanishes without closing (sleep, lost network) leaves its sshd-session alive, and
       # its forwarded agent socket then accepts connections and never answers. ~/.ssh/agent.sock still
