@@ -28,7 +28,7 @@ statusLine:
 display:
   showTokenUsage: true
   cacheMissMarker: true
-  toolActivity: concise
+  toolActivity: detailed
 memories:
   enabled: true
 python:
