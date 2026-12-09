@@ -95,6 +95,13 @@
         programs.ssh.includes = [config.sops.secrets.ssh_config.path];
         sops.secrets.ssh_config.sopsFile = ../../../../secrets/sonic/default.yaml;
         sops.secrets.octen_api_key.sopsFile = ../../../../secrets/sonic/default.yaml;
+        sops.templates."autolith-mcp.sexp" = {
+          path = "${config.xdg.configHome}/autolith/mcp.sexp";
+          mode = "0600";
+          content = ''
+            (:version 1 :servers ((:name "octen" :transport (:type :http :url "https://mcp.octen.ai/mcp?octenApiKey=${config.sops.placeholder.octen_api_key}"))))
+          '';
+        };
         # Rootless podman; the rootful Docker-API socket is not enabled on sonic.
         home.sessionVariables.DOCKER_HOST = "unix://$XDG_RUNTIME_DIR/podman/podman.sock";
       };
