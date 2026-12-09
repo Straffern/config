@@ -86,11 +86,10 @@
         den.aspects.apps.clipy
         den.aspects.apps.nwg-displays
         den.aspects.apps.guvcview
-        den.aspects.services.cliproxy-client
+        den.aspects.services.ai-gateway.client
       ];
       homeManager = {config, ...}: {
-        # Palantir serves CLIProxyAPI; Sonic reaches its loopback port over Tailscale.
-        services.cliproxy-client.dir = "sonic";
+        # Palantir serves the AI gateway; Sonic reaches its loopback port over Tailscale.
         services.loopback-tunnel.host = "palantir";
         programs.zsh.sessionVariables.PATH = "$XDG_BIN_HOME:$HOME/go/bin:$HOME/.npm-global/bin:$PATH:${config.xdg.cacheHome}/.bun/bin";
         programs.ssh.includes = [config.sops.secrets.ssh_config.path];

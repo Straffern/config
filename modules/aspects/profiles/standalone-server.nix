@@ -30,7 +30,7 @@ in {
       den.aspects.development.mutable-source
       den.aspects.cli.neovim
       den.aspects.services.rex
-      den.aspects.services.cliproxy-client
+      den.aspects.services.ai-gateway.client
     ];
 
     homeManager = {

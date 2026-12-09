@@ -1,0 +1,157 @@
+{
+  den,
+  inputs,
+  ...
+}: let
+  port = 8317;
+  stateDir = "/var/lib/cliproxyapi";
+in {
+  flake-file.inputs.cliproxy-antigravity = {
+    url = "github:adeebahmad01/cliproxy-antigravity/v0.10.0";
+    flake = false;
+  };
+
+  # Served on loopback only; the tunnel carries it to clients. Flavours are path suffixes under the base URL.
+  den.aspects.services.ai-gateway.cliproxy = {
+    includes = [den.aspects.services.ai-gateway.server];
+    gateway = {
+      id = "cliproxy";
+      inherit port;
+      flavours = {
+        openai-chat = "/v1";
+        openai-responses = "/v1";
+        anthropic = "";
+        gemini = "";
+      };
+    };
+  };
+
+  # The CLIProxyAPI backend of the AI gateway (see default.nix). It holds the provider logins, run as the
+  # cliproxyapi user, or as services.ai-gateway.loginUser when that is set.
+  den.aspects.services.ai-gateway.cliproxy.nixos = {
+    config,
+    lib,
+    pkgs,
+    ...
+  }: let
+    system = pkgs.stdenv.hostPlatform.system;
+    llmAgents = inputs.llm-agents.packages.${system};
+    agy = "${llmAgents.antigravity-cli}/bin/agy";
+    plugin = pkgs.callPackage ./_plugin.nix {src = inputs.cliproxy-antigravity;};
+    loginUser = config.services.ai-gateway.loginUser;
+    shared = loginUser != null;
+    unitUser =
+      if shared
+      then loginUser
+      else "cliproxyapi";
+    agyHome = config.users.users.${loginUser}.home;
+    agyLoginDir = config.home-manager.users.${loginUser}.dotfiles.ai.agy.loginDir;
+    agyAccount = pkgs.writeText "cliproxy-agy-account.json" (builtins.toJSON {
+      type = "agy";
+      label = loginUser;
+      disabled = false;
+      home = agyHome;
+    });
+    clientKeys = map (dir: config.sops.placeholder."gateway_client_${dir}") config.services.ai-gateway.clients;
+    # Stable server id: CLIProxyAPI keys its persisted state by it, so it must not change per deploy.
+    serverId = let
+      hash = builtins.hashString "sha256" "cliproxy-server:${config.networking.hostName}";
+      s = builtins.substring;
+    in "${s 0 8 hash}-${s 8 4 hash}-4${s 13 3 hash}-8${s 17 3 hash}-${s 20 12 hash}";
+  in {
+    config = {
+      users.groups.cliproxyapi = lib.mkIf (!shared) {};
+      users.users.cliproxyapi = lib.mkIf (!shared) {
+        isSystemUser = true;
+        group = "cliproxyapi";
+        home = stateDir;
+        description = "CLIProxyAPI server";
+      };
+
+      sops.templates."cliproxy-config" = {
+        owner = unitUser;
+        restartUnits = ["cliproxyapi.service"];
+        content = ''
+          config-version: 8
+          server:
+            server-id: "${serverId}"
+            host: "127.0.0.1"
+            port: ${toString port}
+          management:
+            allow-remote: false
+            secret-key: ""
+            disable-control-panel: true
+            disable-auto-update-panel: true
+          access:
+            api-keys: [${lib.concatMapStringsSep ", " (key: "\"${key}\"") clientKeys}]
+          # Under the service HOME (stateDir), this is the default auth dir the plugin uses at
+          # registration, so accounts_dir signed-in homes are imported on start.
+          oauth:
+            auth-dir: "${stateDir}/.cli-proxy-api"
+          routing:
+            strategy: "round-robin"
+          plugins:
+            enabled: true
+            dir: "${plugin}/lib"
+            configs:
+              cliproxy-antigravity:
+                enabled: true
+                binary_path: "${agy}"
+                workdir: "${stateDir}/antigravity"
+                accounts_dir: "${stateDir}/agy-accounts"
+                mode: "print"
+                sandbox: true
+                dangerously_skip_permissions: false
+        '';
+      };
+
+      systemd.services.cliproxyapi = {
+        description = "CLIProxyAPI";
+        # Without a client key, api-keys would be empty and the proxy could be used unauthenticated: stay down.
+        wantedBy = lib.optional (clientKeys != []) "multi-user.target";
+        wants = ["network-online.target"];
+        after = ["network-online.target"];
+        serviceConfig = {
+          User = unitUser;
+          Group =
+            if shared
+            then config.users.users.${loginUser}.group
+            else "cliproxyapi";
+          # Shared mode's home stands in for agy's HOME: its .gemini is the mount parent of the login bind.
+          StateDirectory =
+            ["cliproxyapi"]
+            ++ lib.optionals shared ["cliproxyapi/home" "cliproxyapi/home/.gemini"];
+          StateDirectoryMode =
+            if shared
+            then "0700"
+            else "0755";
+          WorkingDirectory = stateDir;
+          ExecStartPre =
+            [
+              "${pkgs.coreutils}/bin/install -d -m 0700 ${stateDir}/.cli-proxy-api ${stateDir}/agy-accounts ${stateDir}/antigravity"
+              "${pkgs.coreutils}/bin/install -m 0600 ${config.sops.templates."cliproxy-config".path} ${stateDir}/config.yaml"
+            ]
+            ++ lib.optionals shared [
+              "${pkgs.coreutils}/bin/install -m 0600 ${agyAccount} ${stateDir}/.cli-proxy-api/antigravity-${loginUser}.json"
+            ];
+          ExecStart = "${llmAgents.cli-proxy-api}/bin/cli-proxy-api --config ${stateDir}/config.yaml";
+          Restart = "always";
+          RestartSec = 5;
+          # Provider logins run as this user with remote prompts driving agy: keep the filesystem closed.
+          # Shared mode replaces the home with a persistent state dir and binds only the agy login directory
+          # over it, read-write because agy refreshes its token. Other homes stay unreachable through read-only /home.
+          ProtectHome =
+            if shared
+            then "read-only"
+            else true;
+          BindPaths = lib.optionals shared [
+            "${stateDir}/home:${agyHome}"
+            "-${agyLoginDir}:${agyHome}/.gemini/antigravity-cli"
+          ];
+          ProtectSystem = "strict";
+          PrivateTmp = true;
+        };
+      };
+    };
+  };
+}

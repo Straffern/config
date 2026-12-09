@@ -9,72 +9,48 @@
 # Create a secret: sops secrets/<dir>/<name>.yaml
 # After a recipient change: nix run .#sops-config && sops updatekeys <file>
 creation_rules:
-  - path_regex: '^secrets/frostmourne/omniroute\.ya?ml$'
+  - path_regex: '^secrets/frostmourne/gateway\.ya?ml$'
     key_groups:
       - age:
           - age1kjqhsyucjhuw6gazjrjqcuavay6pfgpr8fasltft99vzfdkjdsdsvfx4xv # frostmourne entity
           - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJhTYisdHd7YcoN8MbBduHSnJthNpEvFum2rmLuS4LwV # admin
-  - path_regex: '^secrets/frostmourne/cliproxy\.ya?ml$'
-    key_groups:
-      - age:
-          - age1kjqhsyucjhuw6gazjrjqcuavay6pfgpr8fasltft99vzfdkjdsdsvfx4xv # frostmourne entity
-          - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJhTYisdHd7YcoN8MbBduHSnJthNpEvFum2rmLuS4LwV # admin
-          - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBzoDrRqVUTZ22qCTAh9aIWr6QTPMPzgIj5PviwFRzOC # includes services.cliproxy
+          - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBzoDrRqVUTZ22qCTAh9aIWr6QTPMPzgIj5PviwFRzOC # includes services.ai-gateway server
   - path_regex: '^secrets/frostmourne/[^/]+\.ya?ml$'
     key_groups:
       - age:
           - age1kjqhsyucjhuw6gazjrjqcuavay6pfgpr8fasltft99vzfdkjdsdsvfx4xv # frostmourne entity
           - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJhTYisdHd7YcoN8MbBduHSnJthNpEvFum2rmLuS4LwV # admin
-  - path_regex: '^secrets/palantir/omniroute\.ya?ml$'
+  - path_regex: '^secrets/palantir/gateway\.ya?ml$'
     key_groups:
       - age:
-          - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBzoDrRqVUTZ22qCTAh9aIWr6QTPMPzgIj5PviwFRzOC # palantir entity
-          - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJhTYisdHd7YcoN8MbBduHSnJthNpEvFum2rmLuS4LwV # admin
-  - path_regex: '^secrets/palantir/cliproxy\.ya?ml$'
-    key_groups:
-      - age:
-          - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBzoDrRqVUTZ22qCTAh9aIWr6QTPMPzgIj5PviwFRzOC # palantir entity, includes services.cliproxy
+          - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBzoDrRqVUTZ22qCTAh9aIWr6QTPMPzgIj5PviwFRzOC # palantir entity, includes services.ai-gateway server
           - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJhTYisdHd7YcoN8MbBduHSnJthNpEvFum2rmLuS4LwV # admin
   - path_regex: '^secrets/palantir/[^/]+\.ya?ml$'
     key_groups:
       - age:
           - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBzoDrRqVUTZ22qCTAh9aIWr6QTPMPzgIj5PviwFRzOC # palantir entity
           - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJhTYisdHd7YcoN8MbBduHSnJthNpEvFum2rmLuS4LwV # admin
-  - path_regex: '^secrets/sonic/omniroute\.ya?ml$'
+  - path_regex: '^secrets/sonic/gateway\.ya?ml$'
     key_groups:
       - age:
           - age1yng8uexat0xqyk0u7z0g85jgsta48tx9m87x7vmuq62wawcktpmsxdaxxu # sonic user alex
           - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJhTYisdHd7YcoN8MbBduHSnJthNpEvFum2rmLuS4LwV # admin
-  - path_regex: '^secrets/sonic/cliproxy\.ya?ml$'
-    key_groups:
-      - age:
-          - age1yng8uexat0xqyk0u7z0g85jgsta48tx9m87x7vmuq62wawcktpmsxdaxxu # sonic user alex
-          - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJhTYisdHd7YcoN8MbBduHSnJthNpEvFum2rmLuS4LwV # admin
-          - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBzoDrRqVUTZ22qCTAh9aIWr6QTPMPzgIj5PviwFRzOC # includes services.cliproxy
+          - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBzoDrRqVUTZ22qCTAh9aIWr6QTPMPzgIj5PviwFRzOC # includes services.ai-gateway server
   - path_regex: '^secrets/sonic/[^/]+\.ya?ml$'
     key_groups:
       - age:
           - age1yng8uexat0xqyk0u7z0g85jgsta48tx9m87x7vmuq62wawcktpmsxdaxxu # sonic user alex
           - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJhTYisdHd7YcoN8MbBduHSnJthNpEvFum2rmLuS4LwV # admin
-  - path_regex: '^secrets/gronkilous/omniroute\.ya?ml$'
+  - path_regex: '^secrets/gronkilous/gateway\.ya?ml$'
     key_groups:
       - age:
           - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM1slGLqSddViMkoXndsYpfXT2675lrZk74FUmZpSuh9 # gronkilous entity
           - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJhTYisdHd7YcoN8MbBduHSnJthNpEvFum2rmLuS4LwV # admin
-  - path_regex: '^secrets/gronkilous/cliproxy\.ya?ml$'
-    key_groups:
-      - age:
-          - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM1slGLqSddViMkoXndsYpfXT2675lrZk74FUmZpSuh9 # gronkilous entity
-          - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJhTYisdHd7YcoN8MbBduHSnJthNpEvFum2rmLuS4LwV # admin
-          - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBzoDrRqVUTZ22qCTAh9aIWr6QTPMPzgIj5PviwFRzOC # includes services.cliproxy
+          - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBzoDrRqVUTZ22qCTAh9aIWr6QTPMPzgIj5PviwFRzOC # includes services.ai-gateway server
   - path_regex: '^secrets/gronkilous/[^/]+\.ya?ml$'
     key_groups:
       - age:
           - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM1slGLqSddViMkoXndsYpfXT2675lrZk74FUmZpSuh9 # gronkilous entity
-          - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJhTYisdHd7YcoN8MbBduHSnJthNpEvFum2rmLuS4LwV # admin
-  - path_regex: '^secrets/shared/omniroute\.ya?ml$'
-    key_groups:
-      - age:
           - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJhTYisdHd7YcoN8MbBduHSnJthNpEvFum2rmLuS4LwV # admin
   - path_regex: '^secrets/shared/standalone-server\.ya?ml$'
     key_groups:

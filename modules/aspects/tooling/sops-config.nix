@@ -9,6 +9,13 @@
     default = null;
     description = "age or ssh public key this entity decrypts secrets with (see tooling/sops-config.nix).";
   };
+  # Directory under secrets/ holding an entity's files. Clients, the gateway rules and the readers all use it.
+  dirOption = default:
+    lib.mkOption {
+      type = lib.types.str;
+      inherit default;
+      description = "Directory under secrets/ holding this entity's files.";
+    };
 
   # One recipient per key; reasons merge into one comment.
   merge = recs:
@@ -19,7 +26,7 @@
 
   hostEntities =
     lib.mapAttrsToList (name: h: {
-      dir = name;
+      dir = h.sopsDir;
       scope = h;
       # A host's own key, else its users' keys (sonic decrypts with its user's home-manager key).
       recipients =
@@ -40,16 +47,14 @@
     })
     den.hosts.x86_64-linux;
 
-  # A home's directory is its host part: alex@gronkilous -> gronkilous.
+  # Homes: sopsDir is the host part of the name (alex@gronkilous -> gronkilous).
   homeEntities =
-    lib.mapAttrsToList (name: h: let
-      dir = lib.last (lib.splitString "@" name);
-    in {
-      inherit dir;
+    lib.mapAttrsToList (_: h: {
+      dir = h.sopsDir;
       scope = h;
       recipients = lib.optional (h.sopsRecipient != null) {
         key = h.sopsRecipient;
-        reason = "${dir} entity";
+        reason = "${h.sopsDir} entity";
       };
     })
     den.homes.x86_64-linux;
@@ -74,7 +79,6 @@
 
   # Shared files: the aspect's includers can read them, plus admins.
   sharedAspects = {
-    omniroute = den.aspects.services.omniroute;
     standalone-server = den.aspects.profiles.standalone-server;
     tunnel = den.aspects.services.loopback-tunnel;
   };
@@ -83,12 +87,8 @@
   rules =
     lib.concatMap (e: [
       {
-        regex = "^secrets/${e.dir}/omniroute\\.ya?ml$";
-        recipients = merge (e.recipients ++ admins ++ readersOf "services.omniroute" den.aspects.services.omniroute);
-      }
-      {
-        regex = "^secrets/${e.dir}/cliproxy\\.ya?ml$";
-        recipients = merge (e.recipients ++ admins ++ readersOf "services.cliproxy" den.aspects.services.cliproxy);
+        regex = "^secrets/${e.dir}/gateway\\.ya?ml$";
+        recipients = merge (e.recipients ++ admins ++ readersOf "services.ai-gateway server" den.aspects.services.ai-gateway.server);
       }
       {
         regex = "^secrets/${e.dir}/[^/]+\\.ya?ml$";
@@ -208,8 +208,9 @@
     ))
   keyTargets;
 in {
-  den.schema.host = {lib, ...}: {
+  den.schema.host = {name, ...}: {
     options.sopsRecipient = recipientOption;
+    options.sopsDir = dirOption name;
   };
   den.schema.user = {lib, ...}: {
     options.sopsRecipient = recipientOption;
@@ -224,8 +225,9 @@ in {
       description = "Keys granted admin access to every secret when sopsAdmin is set.";
     };
   };
-  den.schema.home = {lib, ...}: {
+  den.schema.home = {name, ...}: {
     options.sopsRecipient = recipientOption;
+    options.sopsDir = dirOption (lib.last (lib.splitString "@" name));
   };
 
   den.aspects.tooling.sops-config = {
