@@ -21,15 +21,17 @@
         script = ''
           assert login_user is not None, "Mutable-source smoke test requires vmSmoke.loginUser"
           nvim = f"{login_home}/.config/nvim/lua/config/lazy.lua"
-          agents = f"{login_home}/.agents/AGENTS.md"
+          agents = f"{login_home}/.agents"
           repo_nvim = f"{login_home}/.dotfiles/modules/aspects/cli/neovim/_config/config/lazy.lua"
-          repo_agents = f"{login_home}/.dotfiles/modules/aspects/ai/_agents/AGENTS.md"
+          repo_agents = f"{login_home}/.dotfiles/modules/aspects/ai/_agents"
           machine.succeed(user_command("mutable status | grep -Fx immutable"))
           machine.succeed(f"readlink {nvim} | grep -E '^/nix/store/'")
           machine.succeed(f"readlink {agents} | grep -E '^/nix/store/'")
+          machine.succeed(f"test -r {agents}/AGENTS.md")
           machine.succeed(user_command("mutable on"))
           machine.succeed(f'test "$(readlink "$(readlink "$(readlink {nvim})")")" = {repo_nvim}')
           machine.succeed(f'test "$(readlink "$(readlink "$(readlink {agents})")")" = {repo_agents}')
+          machine.succeed(f"cmp {agents}/AGENTS.md {repo_agents}/AGENTS.md")
           machine.succeed(user_command("mutable status | grep -Fx mutable"))
           machine.succeed(f"systemctl restart home-manager-{login_user}.service")
           invocation = machine.succeed(f"systemctl show -P InvocationID home-manager-{login_user}.service").strip()
@@ -140,11 +142,12 @@
       };
       config = {
         lib.mutableSources = {
-          source = path:
-            if config.mutableSources.active
-            then config.lib.file.mkOutOfStoreSymlink (repoPath path)
-            else path;
           link = path: config.lib.file.mkOutOfStoreSymlink (repoPath path);
+          built = path: artefact:
+            if config.mutableSources.active
+            then config.lib.mutableSources.link path
+            else artefact;
+          source = path: config.lib.mutableSources.built path path;
         };
         specialisation.mutable.configuration.mutableSources.active = true;
         home.packages = [mutableCommand];

@@ -89,10 +89,6 @@
       url = "github:Straffern/omp-role-routing";
       flake = false;
     };
-    pstack = {
-      url = "github:backnotprop/pstack";
-      flake = false;
-    };
     quickshell = {
       url = "github:quickshell-mirror/quickshell/v0.3.2";
       inputs.nixpkgs.follows = "unstable";

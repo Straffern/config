@@ -6,14 +6,13 @@
 
   # The default harness set. Each harness is its own aspect so hosts and users can include a subset.
   den.aspects.ai.includes = [
-    den.aspects.ai.instructions
+    den.aspects.ai.agents
     den.aspects.ai.claude-code
     den.aspects.ai.codex
     den.aspects.ai.pi
     den.aspects.ai.opencode
     den.aspects.ai.autolith
     den.aspects.ai.omp
-    den.aspects.ai.skills
   ];
   den.default.includes = [den.aspects.ai];
 
@@ -64,7 +63,7 @@
       ruleDirs = lib.mkOption {
         type = lib.types.listOf lib.types.str;
         default = [];
-        description = "Home-relative directories the shared rule files are linked into, beside .agents.";
+        description = "Home-relative directories the shared rule files are linked into.";
       };
     };
   };
