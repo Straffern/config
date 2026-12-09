@@ -65,6 +65,11 @@
         default = [];
         description = "Home-relative directories the shared rule files are linked into.";
       };
+      skills = lib.mkOption {
+        type = lib.types.attrsOf lib.types.path;
+        default = {};
+        description = "Skills other aspects add to the shared tree, keyed by skill name. Mutable mode links the checkout tree as it is, so these appear in ~/.agents/skills only in immutable mode; the per-root links, e.g. claude's, carry them in both modes.";
+      };
     };
   };
 }

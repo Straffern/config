@@ -69,6 +69,8 @@
       };
       # Read by the account server; apply edits with `rex config reload` on this host.
       xdg.configFile."rex/init.lua".source = config.lib.mutableSources.source ./_config/init.lua;
+      # Stub `rex skill setup` would install. ~/.agents is read-only, so the config ships it; refresh when rex-stub changes.
+      dotfiles.ai.skills.rex = ./_skill;
     };
   };
 }
