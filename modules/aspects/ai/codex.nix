@@ -38,7 +38,7 @@
         })
       ];
       xdg.configFile =
-        {"codex/AGENTS.md".source = config.lib.mutableSources.source ./_data/AGENTS.md;}
+        {"codex/AGENTS.md".source = config.lib.mutableSources.source ./_agents/AGENTS.md;}
         // lib.mapAttrs' providerProfile providers;
     };
   };

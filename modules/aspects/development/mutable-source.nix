@@ -23,7 +23,7 @@
           nvim = f"{login_home}/.config/nvim/lua/config/lazy.lua"
           agents = f"{login_home}/.agents/AGENTS.md"
           repo_nvim = f"{login_home}/.dotfiles/modules/aspects/cli/neovim/_config/config/lazy.lua"
-          repo_agents = f"{login_home}/.dotfiles/modules/aspects/ai/_data/AGENTS.md"
+          repo_agents = f"{login_home}/.dotfiles/modules/aspects/ai/_agents/AGENTS.md"
           machine.succeed(user_command("mutable status | grep -Fx immutable"))
           machine.succeed(f"readlink {nvim} | grep -E '^/nix/store/'")
           machine.succeed(f"readlink {agents} | grep -E '^/nix/store/'")
