@@ -64,7 +64,10 @@
               input_path = builtinTemplate "ghostty/ghostty";
               output_path = "${configHome}/ghostty/themes/noctalia";
               # Reloads the systemd-owned instance (process name is .ghostty-wrapped, so pkill never matched).
-              post_hook = "bash ${builtinTemplate "ghostty/reload.sh"}";
+              # Rex Rune reads this file as its `ghostty:noctalia` chrome theme and rereads it on SIGUSR2.
+              post_hook =
+                "bash ${builtinTemplate "ghostty/reload.sh"}"
+                + lib.optionalString (host.hasAspect den.aspects.apps.rex-rune) "; pkill -USR2 -f '^[^ ]*/rex-rune( |$)' || true";
             };
           }
           // lib.optionalAttrs hyprlandEnabled {

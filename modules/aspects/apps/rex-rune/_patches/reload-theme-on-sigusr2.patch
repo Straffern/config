@@ -1,0 +1,135 @@
+diff --git a/Cargo.toml b/Cargo.toml
+index c9935ea..855121d 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -73,7 +73,7 @@ serde = { version = "1", features = ["derive"] }
+ serde_json = { version = "1", features = ["raw_value"] }
+ # TCP keepalive and user timeout, so a silently dropped connection fails and reconnects.
+ socket2 = { version = "0.6", features = ["all"] }
+-tokio = { version = "1", features = ["rt", "net", "time", "macros", "sync", "fs", "io-util", "process"] }
++tokio = { version = "1", features = ["rt", "net", "time", "macros", "sync", "fs", "io-util", "process", "signal"] }
+ tokio-tungstenite = { version = "0.30", features = ["rustls-tls-native-roots"] }
+ libc = "0.2"
+ ring = "0.17"
+diff --git a/src/app/appearance.rs b/src/app/appearance.rs
+index 3a3e2c5..6d6a127 100644
+--- a/src/app/appearance.rs
++++ b/src/app/appearance.rs
+@@ -129,6 +129,28 @@ impl Workspace {
+         self.save();
+     }
+ 
++    /// Rereads imported themes on `SIGUSR2`, so a theme generator (Noctalia, say) restyles the
++    /// chrome and the paired terminal theme after rewriting a custom or Ghostty theme file.
++    /// Only the configured themes are read; an open picker keeps its full snapshot.
++    pub fn reload_imported_chrome(&mut self, tx: &mut Tx) -> bool {
++        if matches!(
++            self.panel.as_ref().map(|p| &p.kind),
++            Some(PanelKind::Chromes(_))
++        ) {
++            return false;
++        }
++        self.chrome.library = ThemeLibrary::selected(
++            &themes_dir_for(&self.settings_path),
++            &self.theme_dirs,
++            &[
++                &self.settings.chrome_theme,
++                &self.settings.dark_chrome_theme,
++                &self.settings.light_chrome_theme,
++            ],
++        );
++        self.sync_chrome(tx)
++    }
++
+     /// Update chrome and the terminal declaration together, without recolouring server output.
+     pub(super) fn sync_chrome(&mut self, tx: &mut Tx) -> bool {
+         let (id, theme) = self.chrome_choice(self.current_chrome_slot());
+diff --git a/src/app/appearance_tests.rs b/src/app/appearance_tests.rs
+index 2c38bc1..3de7cce 100644
+--- a/src/app/appearance_tests.rs
++++ b/src/app/appearance_tests.rs
+@@ -383,3 +383,33 @@ fn chrome_appearance_draws_at_normal_and_minimum_size() {
+         camera.snap(&mut rt, &format!("chrome-picker-{name}"));
+     }
+ }
++
++#[test]
++fn reloading_imported_themes_restyles_chrome_and_paired_terminal_from_rewritten_file() {
++    let mut ws = workspace();
++    let rx = capture_host(&mut ws, 0);
++    let ghostty = ws.settings_path.with_extension("ghostty");
++    fs::create_dir(&ghostty).unwrap();
++    let file = ghostty.join("generated");
++    fs::write(&file, "background = #101820\nforeground = #e0e0e0\n").unwrap();
++    ws.theme_dirs = ThemeDirs {
++        user: Some(ghostty),
++        system: vec![],
++    };
++    ws.settings.chrome_theme = ChromeTheme::from_id("ghostty:generated");
++    ws.settings.terminal_theme = TerminalThemeChoice::FollowChrome;
++    let mut tx = rune::Tx::default();
++    assert!(ws.reload_imported_chrome(&mut tx));
++    assert_eq!(palette().ground, 0x101820);
++    theme_messages(&rx);
++
++    fs::write(&file, "background = #f4efe6\nforeground = #202830\n").unwrap();
++    assert!(ws.reload_imported_chrome(&mut tx));
++    assert_eq!(palette().ground, 0xf4efe6);
++    assert!(!palette().dark);
++    assert_eq!(
++        theme_messages(&rx),
++        [json!({"background":"#f4efe6","foreground":"#202830"})]
++    );
++    assert!(!ws.reload_imported_chrome(&mut tx), "unchanged file");
++}
+diff --git a/src/app/mod.rs b/src/app/mod.rs
+index 09d6fe7..9538bd2 100644
+--- a/src/app/mod.rs
++++ b/src/app/mod.rs
+@@ -440,6 +440,37 @@ pub(crate) fn placeholder() -> Workspace {
+     unreachable!("App::init builds the workspace")
+ }
+ 
++/// `SIGUSR2` rereads imported themes, as it reloads Ghostty's config. The handler is installed
++/// before the window opens, so an early signal never takes the default action and kills Rex.
++#[cfg(unix)]
++fn reload_theme_on_sigusr2(handle: rune::AppHandle<Workspace>) {
++    use tokio::signal::unix::{SignalKind, signal};
++    let installed = tokio::runtime::Builder::new_current_thread()
++        .enable_io()
++        .build()
++        .and_then(|runtime| {
++            let signals = {
++                let _context = runtime.enter();
++                signal(SignalKind::user_defined2())?
++            };
++            Ok((runtime, signals))
++        });
++    let (runtime, mut signals) = match installed {
++        Ok(installed) => installed,
++        Err(error) => {
++            eprintln!("Could not listen for SIGUSR2 theme reloads: {error}");
++            return;
++        }
++    };
++    std::thread::spawn(move || {
++        runtime.block_on(async {
++            while signals.recv().await.is_some() {
++                handle.update_if(|s, tx| s.reload_imported_chrome(tx));
++            }
++        });
++    });
++}
++
+ pub enum StartupNotice {
+     Error(String),
+     Info(String),
+@@ -487,6 +518,8 @@ pub fn run(
+         ..AppSpec::new("Rex", size, placeholder, view)
+     });
+     let handle = app.handle();
++    #[cfg(unix)]
++    reload_theme_on_sigusr2(handle.clone());
+     // The window buttons Rex draws follow the desktop's layout, from the first answer on.
+     let layout_handle = handle.clone();
+     let _button_layout = platform::chrome::buttons::follow(move |layout| {
