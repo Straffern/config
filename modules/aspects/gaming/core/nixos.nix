@@ -13,11 +13,6 @@
       gamescope = {
         enable = true;
         capSysNice = true;
-        package = pkgs.gamescope.overrideAttrs (old: {
-          patches =
-            (old.patches or [])
-            ++ [./_/gamescope-drop-child-capabilities.patch];
-        });
       };
       steam = {
         enable = true;
