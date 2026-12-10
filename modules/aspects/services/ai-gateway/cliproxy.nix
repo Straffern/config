@@ -7,7 +7,7 @@
   stateDir = "/var/lib/cliproxyapi";
 in {
   flake-file.inputs.cliproxy-antigravity = {
-    url = "github:adeebahmad01/cliproxy-antigravity/v0.10.0";
+    url = "github:adeebahmad01/cliproxy-antigravity/v0.12.0";
     flake = false;
   };
 

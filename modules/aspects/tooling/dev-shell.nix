@@ -30,6 +30,7 @@
   flake-file.inputs.nixos-anywhere = {
     url = "github:numtide/nixos-anywhere";
     inputs.nixpkgs.follows = "nixpkgs";
+    inputs.nixos-stable.follows = "nixpkgs";
     inputs.disko.follows = "disko";
   };
 }

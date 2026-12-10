@@ -6,6 +6,8 @@
   flake-file.inputs.niri = {
     url = "github:sodiboo/niri-flake";
     inputs.nixpkgs.follows = "nixpkgs";
+    # niri-flake pins its own older release (nixos-25.11) for niri-stable; reuse ours instead.
+    inputs.nixpkgs-stable.follows = "nixpkgs";
   };
   den.aspects.desktop.niri.homeManager = {
     config,

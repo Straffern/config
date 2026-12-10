@@ -5,7 +5,7 @@
 
   inputs = {
     cliproxy-antigravity = {
-      url = "github:adeebahmad01/cliproxy-antigravity/v0.10.0";
+      url = "github:adeebahmad01/cliproxy-antigravity/v0.12.0";
       flake = false;
     };
     dank-greeter = {
@@ -35,7 +35,7 @@
       url = "github:AvengeMedia/DankMaterialShell/stable";
       inputs.nixpkgs.follows = "unstable";
     };
-    flake-file.url = "github:denful/flake-file/v0.7.0";
+    flake-file.url = "github:denful/flake-file/v0.8.0";
     flake-parts = {
       url = "github:hercules-ci/flake-parts";
       inputs.nixpkgs-lib.follows = "nixpkgs";
@@ -45,7 +45,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     hunk.url = "github:modem-dev/hunk";
@@ -55,7 +55,7 @@
     };
     import-tree.url = "github:denful/import-tree";
     jjui = {
-      url = "github:idursun/jjui/v0.10.12";
+      url = "github:idursun/jjui/v0.10.14";
       inputs.nixpkgs.follows = "unstable";
     };
     llm-agents.url = "github:numtide/llm-agents.nix";
@@ -65,7 +65,10 @@
     };
     niri = {
       url = "github:sodiboo/niri-flake";
-      inputs.nixpkgs.follows = "nixpkgs";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        nixpkgs-stable.follows = "nixpkgs";
+      };
     };
     nix-index-database.url = "github:nix-community/nix-index-database";
     nix-wrapper-modules = {
@@ -76,12 +79,13 @@
       url = "github:numtide/nixos-anywhere";
       inputs = {
         disko.follows = "disko";
+        nixos-stable.follows = "nixpkgs";
         nixpkgs.follows = "nixpkgs";
       };
     };
     nixos-facter-modules.url = "github:numtide/nixos-facter-modules";
     nixos-hardware.url = "github:nixos/nixos-hardware";
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     nixpkgs-lib.url = "github:nix-community/nixpkgs.lib";
     noctalia.url = "github:noctalia-dev/noctalia/cachix";
     noctalia-greeter.url = "github:noctalia-dev/noctalia-greeter";

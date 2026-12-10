@@ -26,7 +26,7 @@ in {
       flake = false;
     };
     jjui = {
-      url = "github:idursun/jjui/v0.10.12";
+      url = "github:idursun/jjui/v0.10.14";
       inputs.nixpkgs.follows = "unstable";
     };
   };
