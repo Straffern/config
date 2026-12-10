@@ -44,7 +44,6 @@
         "audit=1"
         "audit_backlog_limit=8192"
       ];
-      boot.initrd.systemd.enable = true;
       systemd.services.auditd.serviceConfig.ExecStartPost = ["${pkgs.audit}/bin/auditctl -e 1"];
     };
 
@@ -64,7 +63,6 @@
         "security=apparmor"
         "lsm=landlock,lockdown,yama,apparmor,bpf"
       ];
-      boot.initrd.systemd.enable = true;
       systemd.services.apparmor.serviceConfig.ExecStart = [
         ""
         "${pkgs.apparmor-bin-utils}/bin/apparmor_parser --enforce -rKTEX"

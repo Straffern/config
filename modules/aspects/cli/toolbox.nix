@@ -33,7 +33,7 @@
       python3
       ripgrep
       sd
-      silver-searcher
+      silver-searcher-ng
       sshfs
       tailspin
       tealdeer

@@ -1,6 +1,5 @@
 {den, ...}: {
   den.aspects.platform.boot-grub.nixos.boot = {
-    initrd.systemd.enable = true;
     loader = {
       timeout = 1;
       grub = {

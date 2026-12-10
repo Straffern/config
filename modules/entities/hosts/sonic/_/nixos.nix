@@ -12,7 +12,7 @@
 
   services.fwupd.enable = true;
   services.gnome.at-spi2-core.enable = true;
-  services.journald.extraConfig = "SystemMaxUse=500M";
+  services.journald.settings.Journal.SystemMaxUse = "500M";
   networking = {
     useNetworkd = false;
     firewall = {
