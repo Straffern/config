@@ -16,7 +16,7 @@ rustPlatform.buildRustPackage rec {
     hash = "sha256-ZpB0JjVfk1/nWC7SeLVE1kgccp+3mscwKV5J/lvwIDE=";
   };
 
-  patches = [./ji-linux.patch];
+  patches = [./ji-linux.patch ./ji-jj-048-snapshot.patch];
 
   cargoHash = "sha256-Ek75SHdySDpUu3nWrZUhA3SZE5KagqB9sRqQy/Dw3FE=";
 

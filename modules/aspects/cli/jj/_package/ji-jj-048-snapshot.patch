@@ -1,0 +1,15 @@
+--- a/src/jujutsu.rs
++++ b/src/jujutsu.rs
+@@ -751,7 +751,10 @@
+ /// protection phase snapshots every workspace).
+ pub fn only_snapshots_since(repo: &Path, expected_op_id: &str, limit: usize) -> Result<bool> {
+-    // Layout: id \x1f snapshot? \x1e
+-    let template = r#"id ++ "\x1f" ++ if(self.snapshot(), "true", "false") ++ "\x1e""#;
++    // jj 0.48 may emit a separate Git export while snapshotting a colocated worktree.
++    // Accept only exports attributed to the snapshot command, not imports or explicit exports.
++    let template = r#"id ++ "\x1f" ++ if(self.snapshot() ||
++        (self.description() == "export git refs" && self.attributes() == "args: jj util snapshot"),
++        "true", "false") ++ "\x1e""#;
+     let limit_str = limit.to_string();
+     let output = run_jj(
+         repo,
