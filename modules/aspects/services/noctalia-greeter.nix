@@ -53,17 +53,25 @@
       services.fprintd.enable = true;
       # Noctalia's lock screen drives the reader itself over D-Bus.
       security.pam.services.login.fprintAuth = false;
-      security.pam.services.greetd = {
-        fprintAuth = true;
-        # Password first, so a typed password logs in and unlocks the keyring; an empty or wrong one falls through to the reader.
-        rules.auth.fprintd = {
-          order = config.security.pam.services.greetd.rules.auth.unix.order + 10;
-          settings = {
-            "max-tries" = "2";
-            timeout = "10";
-          };
+      security.pam.services.greetd.rules.auth = let
+        login = config.security.pam.services.login.rules.auth;
+      in
+        (builtins.mapAttrs (_: rule: removeAttrs rule ["name" "args"]) login)
+        // {
+          # A failed login substack cannot be rescued by a later fingerprint success.
+          login.enable = false;
+          # Keep password and keyring authentication ahead of the fingerprint fallback.
+          fprintd =
+            (removeAttrs login.fprintd ["name" "args"])
+            // {
+              enable = true;
+              order = login.unix.order + 10;
+              settings = {
+                "max-tries" = "2";
+                timeout = "10";
+              };
+            };
         };
-      };
       # Noctalia's polkit agent shows its password field only once PAM asks, and never submits an empty one, so keep the reader first but bound it.
       security.pam.services.polkit-1.rules.auth.fprintd.settings = {
         "max-tries" = "2";
