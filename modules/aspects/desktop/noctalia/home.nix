@@ -77,6 +77,15 @@
               post_hook = ''[ -z "$HYPRLAND_INSTANCE_SIGNATURE" ] || hyprctl reload'';
             };
           }
+          // lib.optionalAttrs (host.hasAspect den.aspects.apps.helium) {
+            # Helium builds its chrome theme from this seed color, like Omarchy's surface-colored Chromium.
+            # It watches the policy dir itself after a 5 s settle; the refresh flag applies it at once.
+            helium = {
+              input_path = pkgs.writeText "helium-policy.json" ''{"BrowserThemeColor": "{{colors.surface.default.hex}}"}'';
+              output_path = "/etc/chromium/policies/managed/noctalia.json";
+              post_hook = "pgrep -x helium >/dev/null && ${lib.getExe config.programs.helium.package} --refresh-platform-policy --no-startup-window || true";
+            };
+          }
           // lib.optionalAttrs niriEnabled {
             niri = {
               input_path = builtinTemplate "niri/niri.kdl";
