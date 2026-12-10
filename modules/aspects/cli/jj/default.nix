@@ -193,6 +193,10 @@ in {
                 # - trunk()..@: full path from trunk to your work (with ancestors for context)
                 # - heads(trunk()): all branch heads for orientation
                 log = "present(@) | ancestors(immutable_heads().., 2) | heads(immutable_heads())";
+                git-sign-on-push =
+                  if config.programs.git.signing.signByDefault == true
+                  then "~signed() & mine()"
+                  else "none()";
               };
 
               templates = {
@@ -228,7 +232,6 @@ in {
               };
 
               git = {
-                sign-on-push = config.programs.git.signing.signByDefault == true;
                 private-commits = lib.mkDefault "blacklist()";
                 write-change-id-header = true;
               };
