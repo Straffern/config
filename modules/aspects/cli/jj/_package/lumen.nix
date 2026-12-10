@@ -3,6 +3,7 @@
   pkg-config,
   perl,
   openssl,
+  libgit2,
   src,
 }:
 rustPlatform.buildRustPackage {
@@ -18,7 +19,7 @@ rustPlatform.buildRustPackage {
 
   nativeBuildInputs = [pkg-config perl];
 
-  buildInputs = [openssl];
+  buildInputs = [openssl libgit2];
 
   doCheck = false;
 
