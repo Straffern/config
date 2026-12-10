@@ -94,6 +94,7 @@
     };
 in {
   den.aspects.cli.neovim = {
+    includes = [den.aspects.cli.supermaven];
     vmSmoke = [
       {
         name = "neovim";

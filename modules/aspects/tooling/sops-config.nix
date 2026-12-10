@@ -80,6 +80,7 @@
   # Shared files: the aspect's includers can read them, plus admins.
   sharedAspects = {
     standalone-server = den.aspects.profiles.standalone-server;
+    supermaven = den.aspects.cli.supermaven;
     tunnel = den.aspects.services.loopback-tunnel;
   };
 
