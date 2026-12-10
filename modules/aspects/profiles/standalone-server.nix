@@ -43,6 +43,22 @@ in {
       # Keep the home-manager CLI on PATH and aligned with this flake after the first bootstrap.
       programs.home-manager.enable = true;
 
+      # The login shell here is bash, and changing it needs root. Bash hands interactive sessions
+      # (ssh, Rex terminals) to zsh, where ji, direnv and the rest of the shell config live.
+      # HM now owns ~/.profile and ~/.bashrc, so it also sources a single-user Nix install.
+      programs.bash = {
+        enable = true;
+        profileExtra = ''
+          [ -e "$HOME/.nix-profile/etc/profile.d/nix.sh" ] && . "$HOME/.nix-profile/etc/profile.d/nix.sh"
+        '';
+        initExtra = ''
+          # Not for `bash -ic CMD`, which would lose CMD.
+          if [[ $- == *i* && -z ''${BASH_EXECUTION_STRING-} && -z ''${NO_ZSH-} ]]; then
+            SHELL=${lib.getExe config.programs.zsh.package} exec ${lib.getExe config.programs.zsh.package} -l
+          fi
+        '';
+      };
+
       # Daily switch from the published flake; no local clone needed. Without `#name`,
       # home-manager picks `$USER@$(hostname)`, else `$USER`.
       systemd.user.services.home-manager-auto-upgrade = {
