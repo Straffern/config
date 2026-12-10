@@ -24,8 +24,18 @@
       reason = lib.concatStringsSep ", " (lib.unique (map (r: r.reason) (lib.filter (r: r.key == key) recs)));
     }) (lib.unique (map (r: r.key) recs));
 
+  userRecipients = name: h:
+    lib.concatLists (lib.mapAttrsToList (uname: u:
+      lib.optional (u.sopsRecipient != null) {
+        key = u.sopsRecipient;
+        reason = "${name} user ${uname}";
+      })
+    h.users);
+
   hostEntities =
-    lib.mapAttrsToList (name: h: {
+    lib.mapAttrsToList (name: h: let
+      users = userRecipients name h;
+    in {
       dir = h.sopsDir;
       scope = h;
       # A host's own key, else its users' keys (sonic decrypts with its user's home-manager key).
@@ -37,13 +47,19 @@
             reason = "${name} entity";
           }
         ]
-        else
-          lib.concatLists (lib.mapAttrsToList (uname: u:
-            lib.optional (u.sopsRecipient != null) {
-              key = u.sopsRecipient;
-              reason = "${name} user ${uname}";
-            })
-          h.users);
+        else users;
+      # Shared files also reach the users' home-manager keys of a host with its own key (palantir).
+      readers =
+        if h.sopsRecipient != null
+        then
+          [
+            {
+              key = h.sopsRecipient;
+              reason = "${name} entity";
+            }
+          ]
+          ++ users
+        else users;
     })
     den.hosts.x86_64-linux;
 
@@ -53,6 +69,10 @@
       dir = h.sopsDir;
       scope = h;
       recipients = lib.optional (h.sopsRecipient != null) {
+        key = h.sopsRecipient;
+        reason = "${h.sopsDir} entity";
+      };
+      readers = lib.optional (h.sopsRecipient != null) {
         key = h.sopsRecipient;
         reason = "${h.sopsDir} entity";
       };
@@ -71,10 +91,10 @@
       u.sopsAdminKeys))
   (lib.concatMap (h: lib.attrValues h.users) (lib.attrValues den.hosts.x86_64-linux)));
 
-  # Recipients of every entity whose scope includes `aspect`.
-  readersOf = label: aspect:
+  # Keys (`recipients` or `readers`) of every entity whose scope includes `aspect`.
+  readersOf = field: label: aspect:
     lib.concatMap (e:
-      lib.optionals (e.scope.hasAspect aspect) (map (r: r // {reason = "includes ${label}";}) e.recipients))
+      lib.optionals (e.scope.hasAspect aspect) (map (r: r // {reason = "includes ${label}";}) e.${field}))
     entities;
 
   # Shared files: the aspect's includers can read them, plus admins.
@@ -89,7 +109,7 @@
     lib.concatMap (e: [
       {
         regex = "^secrets/${e.dir}/gateway\\.ya?ml$";
-        recipients = merge (e.recipients ++ admins ++ readersOf "services.ai-gateway server" den.aspects.services.ai-gateway.server);
+        recipients = merge (e.recipients ++ admins ++ readersOf "recipients" "services.ai-gateway server" den.aspects.services.ai-gateway.server);
       }
       {
         regex = "^secrets/${e.dir}/[^/]+\\.ya?ml$";
@@ -99,7 +119,7 @@
     entities
     ++ lib.mapAttrsToList (name: aspect: {
       regex = "^secrets/shared/${name}\\.ya?ml$";
-      recipients = merge (admins ++ readersOf "${name} aspect" aspect);
+      recipients = merge (admins ++ readersOf "readers" "${name} aspect" aspect);
     })
     sharedAspects;
 
@@ -168,22 +188,18 @@
   # Each recipient with the sops.age settings of the config that decrypts with it.
   keyTargets =
     lib.concatLists (lib.mapAttrsToList (name: h:
-      if h.sopsRecipient != null
-      then [
-        {
-          label = "${name} entity";
-          key = h.sopsRecipient;
-          age = inputs.self.nixosConfigurations.${name}.config.sops.age;
-        }
-      ]
-      else
-        lib.concatLists (lib.mapAttrsToList (uname: u:
-          lib.optional (u.sopsRecipient != null) {
-            label = "${name} user ${uname}";
-            key = u.sopsRecipient;
-            age = inputs.self.nixosConfigurations.${name}.config.home-manager.users.${uname}.sops.age;
-          })
-        h.users))
+      lib.optional (h.sopsRecipient != null) {
+        label = "${name} entity";
+        key = h.sopsRecipient;
+        age = inputs.self.nixosConfigurations.${name}.config.sops.age;
+      }
+      ++ lib.concatLists (lib.mapAttrsToList (uname: u:
+        lib.optional (u.sopsRecipient != null) {
+          label = "${name} user ${uname}";
+          key = u.sopsRecipient;
+          age = inputs.self.nixosConfigurations.${name}.config.home-manager.users.${uname}.sops.age;
+        })
+      h.users))
     den.hosts.x86_64-linux)
     ++ lib.concatLists (lib.mapAttrsToList (name: h:
       lib.optional (h.sopsRecipient != null) {

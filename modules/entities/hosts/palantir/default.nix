@@ -6,7 +6,10 @@
 }: let
   inherit (config.repository) flake;
 in {
-  den.hosts.x86_64-linux.palantir.users.alex = {};
+  den.hosts.x86_64-linux.palantir.users.alex = {
+    # Home Manager age key (security/sops.nix): home secrets such as supermaven decrypt with it, not the host key.
+    sopsRecipient = "age1mhhyxs2lc9zunayk7qrunueympueysy5x80zqltjgr0ynud0vaus7pznc4";
+  };
 
   den.hosts.x86_64-linux.palantir = {
     sopsRecipient = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBzoDrRqVUTZ22qCTAh9aIWr6QTPMPzgIj5PviwFRzOC";
