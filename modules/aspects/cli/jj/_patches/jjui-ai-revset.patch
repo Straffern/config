@@ -763,16 +763,16 @@ diff --git a/internal/ui/ui.go b/internal/ui/ui.go
 index f3432f2..17b6c83 100644
 --- a/internal/ui/ui.go
 +++ b/internal/ui/ui.go
-@@ -580,7 +580,7 @@ func (m *Model) dispatchScopes() []common.Scope {
+@@ -564,7 +564,7 @@ func (m *Model) dispatchScopes() []common.Scope {
+ 		scopes = append(scopes, m.password.Scopes()...)
  	}
  
- 	scopes = append(scopes, m.status.Scopes()...)
 -	if m.revsetModel.IsEditing() {
 +	if m.revsetModel.IsEditing() && m.dialog() == nil {
  		scopes = append(scopes, m.revsetModel.Scopes()...)
  	}
  
-@@ -593,7 +593,7 @@ func (m *Model) dispatchScopes() []common.Scope {
+@@ -577,7 +577,7 @@ func (m *Model) dispatchScopes() []common.Scope {
  		scopes = append(scopes, m.splitScopes(primary.Scopes())...)
  	}
  
