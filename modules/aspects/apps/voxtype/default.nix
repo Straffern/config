@@ -9,7 +9,11 @@
   };
 
   den.aspects.apps.voxtype.homeManager = {pkgs, ...}: let
-    package = inputs.voxtype.packages.${pkgs.stdenv.hostPlatform.system}.default;
+    packages = inputs.voxtype.packages.${pkgs.stdenv.hostPlatform.system};
+    unwrapped = packages.voxtype-unwrapped.overrideAttrs (old: {
+      buildInputs = (old.buildInputs or []) ++ [pkgs.sqlite];
+    });
+    package = packages.default.overrideAttrs {paths = [unwrapped];};
   in {
     home.packages = [package];
     systemd.user.services.voxtype = {
