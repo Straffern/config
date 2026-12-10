@@ -127,7 +127,7 @@
     }: {
       home.packages = with pkgs; [
         nil
-        (callPackage ./_package/nix-output-monitor.nix {})
+        nix-output-monitor
         nix-prefetch-git
         nixfmt
         nvd
