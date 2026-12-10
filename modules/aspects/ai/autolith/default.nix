@@ -7,8 +7,16 @@
       config,
       inputs',
       lib,
+      pkgs,
       ...
     }: let
+      # Terminal clients load only the site layer (not init.lisp), so client UI hooks live under site/.
+      siteDir = "${config.xdg.configHome}/autolith/site";
+      autolithPkg = (import ../_wrap.nix) {inherit pkgs;} {
+        name = "autolith";
+        pkg = inputs'.llm-agents.packages.autolith;
+        env.AUTOLITH_SITE_CONFIG_ROOT = siteDir;
+      };
       autolith = "${inputs'.llm-agents.packages.autolith}/bin/autolith";
       # Autolith speaks OpenAI Chat Completions to custom providers.
       providers = lib.filterAttrs (_: p: p.apis.openai-chat != null) config.dotfiles.ai.providers;
@@ -20,9 +28,10 @@
          :models-endpoint ${builtins.toJSON "${p.apis.openai-chat}/models"})
       '';
     in {
-      home.packages = [inputs'.llm-agents.packages.autolith];
+      home.packages = [autolithPkg];
       xdg.configFile = {
         "autolith/init.lisp".source = config.lib.mutableSources.source ./_config/init.lisp;
+        "autolith/site/init.lisp".source = config.lib.mutableSources.source ./_config/site/init.lisp;
         "autolith/pstack-models.md".source = config.lib.mutableSources.source ./_config/pstack-models.md;
         "autolith/pstack.lisp".source = config.lib.mutableSources.source ./_config/pstack.lisp;
         "autolith/providers.lisp".text = lib.concatStrings (lib.mapAttrsToList registration providers);
