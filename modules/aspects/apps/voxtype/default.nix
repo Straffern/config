@@ -2,16 +2,14 @@
   den,
   inputs,
   ...
-}: let
-  voxtype = pkgs: ((import ./_package {inherit inputs;}) pkgs pkgs).voxtype-soniox;
-in {
+}: {
   flake-file.inputs.voxtype = {
     url = "github:peteonrails/voxtype";
     inputs.nixpkgs.follows = "unstable";
   };
 
   den.aspects.apps.voxtype.homeManager = {pkgs, ...}: let
-    package = voxtype pkgs;
+    package = inputs.voxtype.packages.${pkgs.stdenv.hostPlatform.system}.default;
   in {
     home.packages = [package];
     systemd.user.services.voxtype = {
