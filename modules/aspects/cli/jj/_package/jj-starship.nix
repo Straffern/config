@@ -2,6 +2,8 @@
   lib,
   rustPlatform,
   fetchFromGitHub,
+  libgit2,
+  pkg-config,
 }:
 rustPlatform.buildRustPackage {
   pname = "jj-starship";
@@ -16,8 +18,8 @@ rustPlatform.buildRustPackage {
 
   cargoHash = "sha256-N1kjoQGPmzLwmXwSXhy6kv1e4zl7uq4tBw+U5eFwgSo=";
 
-  # JJ-only: exclude git2 dependency
-  buildFeatures = []; # Empty features (JJ-only, no git)
+  nativeBuildInputs = [pkg-config];
+  buildInputs = [libgit2];
 
   # Disable tests for faster builds
   doCheck = false;
