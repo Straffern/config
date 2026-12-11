@@ -6,6 +6,8 @@
   (when file
     (load file)))
 
+(setf (config :prompt-cache-ttl) :1h)
+
 (define-context-contributor octen-web-search (request)
   "Route web search directly to Octen, outside the model gateway."
   (unless (or (request-context-compaction-p request)
