@@ -53,6 +53,8 @@
         "autolith/site/init.lisp".source = config.lib.mutableSources.source ./_config/site/init.lisp;
         "autolith/pstack-models.md".source = config.lib.mutableSources.source ./_config/pstack-models.md;
         "autolith/pstack.lisp".source = config.lib.mutableSources.source ./_config/pstack.lisp;
+        "autolith/skills/pstack-autolith/SKILL.md".source =
+          config.lib.mutableSources.source ./_config/skills/pstack-autolith/SKILL.md;
         "autolith/providers.lisp".text = ''
           ${lib.optionalString (cliproxy != null) cliproxyExtension}
           ${lib.concatStrings (lib.mapAttrsToList registration ordinaryProviders)}

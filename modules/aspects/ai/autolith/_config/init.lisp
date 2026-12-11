@@ -45,7 +45,10 @@
      :priority 30
      :lifetime :while-relevant)))
 
-;;; pstack trial: see pstack.lisp. Control it with (pstack). Delete this form to remove it.
+;;; Fits about 60 skills at the 200-character description limit (upstream default 3500).
+(setf *skill-catalog-character-budget* 16000)
+
+;;; pstack: see pstack.lisp. Control it with (pstack). Delete this form to remove it.
 (let ((file (or (probe-file (uiop:xdg-config-home "autolith/pstack.lisp"))
                 (probe-file (merge-pathnames "pstack.lisp" *load-truename*)))))
   (when file
