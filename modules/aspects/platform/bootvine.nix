@@ -18,9 +18,9 @@
       };
       kmscon = {
         useXkbConfig = true;
-        config.font-name = "JetBrainsMono Nerd Font Mono";
+        config.font-name = "OpenMono Nerd";
       };
     };
-    fonts.packages = [pkgs.nerd-fonts.jetbrains-mono];
+    fonts.packages = [(pkgs.callPackage ../styles/packages/_package/openmono {})];
   };
 }
