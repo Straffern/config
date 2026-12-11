@@ -41,7 +41,7 @@
               (zerop (length (request-context-tool-namespaces request))))
     (make-context-contribution
      :identifier "octen-web-search"
-     :instruction "Use Octen MCP for all web searches. If its search tool is not exposed yet, activate it through mcp.search with query \"search\" and use Octen's search tool. For a known URL, use Octen extract or web_extra.gist."
+     :instruction "Use Octen MCP for all web searches. If its search tool is not exposed yet, activate it through mcp.search with query \"search\" and use Octen's search tool. For a known URL, use Octen extract or web_extra.gist. Octen's index can lag behind the web: for the current release or tag of a known repository, query the source directly (gh release view -R OWNER/REPO, or https://api.github.com/repos/OWNER/REPO/releases/latest) instead of trusting search results, and never call the top indexed hit the latest."
      :priority 30
      :lifetime :while-relevant)))
 
