@@ -1,7 +1,7 @@
 {den, ...}: {
   # Config is mutable; the binary comes from llm-agents, pinned with the rest of the harnesses.
   den.aspects.ai.autolith = {
-    includes = [den.aspects.development.mutable-source];
+    includes = [den.aspects.development.mutable-source den.aspects.security.sops];
 
     homeManager = {
       config,
@@ -16,6 +16,7 @@
         name = "autolith";
         pkg = inputs'.llm-agents.packages.autolith;
         env.AUTOLITH_SITE_CONFIG_ROOT = siteDir;
+        env.AUTOLITH_WEB_SEARCH = "disabled";
       };
       autolith = "${inputs'.llm-agents.packages.autolith}/bin/autolith";
       # Autolith speaks OpenAI Chat Completions to custom providers.
@@ -29,6 +30,14 @@
       '';
     in {
       home.packages = [autolithPkg];
+      sops.secrets.octen_api_key.sopsFile = ../../../../secrets/shared/octen.yaml;
+      sops.templates."autolith-mcp.sexp" = {
+        path = "${config.xdg.configHome}/autolith/mcp.sexp";
+        mode = "0600";
+        content = ''
+          (:version 1 :servers ((:name "octen" :transport (:type :http :url "https://mcp.octen.ai/mcp?octenApiKey=${config.sops.placeholder.octen_api_key}"))))
+        '';
+      };
       xdg.configFile = {
         "autolith/init.lisp".source = config.lib.mutableSources.source ./_config/init.lisp;
         "autolith/site/init.lisp".source = config.lib.mutableSources.source ./_config/site/init.lisp;

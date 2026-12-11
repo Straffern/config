@@ -6,6 +6,16 @@
   (when file
     (load file)))
 
+(define-context-contributor octen-web-search (request)
+  "Route web search directly to Octen, outside the model gateway."
+  (unless (or (request-context-compaction-p request)
+              (zerop (length (request-context-tool-namespaces request))))
+    (make-context-contribution
+     :identifier "octen-web-search"
+     :instruction "Use Octen MCP for all web searches. If its search tool is not exposed yet, activate it through mcp.search with query \"search\" and use Octen's search tool. For a known URL, use Octen extract or web_extra.gist."
+     :priority 30
+     :lifetime :while-relevant)))
+
 ;;; pstack trial: see pstack.lisp. Control it with (pstack). Delete this form to remove it.
 (let ((file (or (probe-file (uiop:xdg-config-home "autolith/pstack.lisp"))
                 (probe-file (merge-pathnames "pstack.lisp" *load-truename*)))))
