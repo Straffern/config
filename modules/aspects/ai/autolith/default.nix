@@ -12,38 +12,31 @@
     }: let
       # Terminal clients load only the site layer (not init.lisp), so client UI hooks live under site/.
       siteDir = "${config.xdg.configHome}/autolith/site";
-      upstreamAutolith = inputs'.llm-agents.packages.autolith;
-      patchedAutolith = upstreamAutolith.override ({pkgs, ...}: {
-        pkgs = pkgs // {
-          sbcl = pkgs.sbcl // {
-            buildASDFSystem = args:
-              pkgs.sbcl.buildASDFSystem (args
-                // lib.optionalAttrs (args.pname == "autolith") {
-                  src = pkgs.applyPatches {
-                    name = "autolith-claude-cache-source";
-                    inherit (args) src;
-                    patches = [./_claude-durable-cache.patch];
-                  };
-                });
-          };
-        };
-      });
       autolithPkg = (import ../_wrap.nix) {inherit pkgs;} {
         name = "autolith";
-        pkg = patchedAutolith;
+        pkg = inputs'.llm-agents.packages.autolith;
         env.AUTOLITH_SITE_CONFIG_ROOT = siteDir;
         env.AUTOLITH_WEB_SEARCH = "disabled";
       };
-      autolith = "${patchedAutolith}/bin/autolith";
-      # Autolith speaks OpenAI Chat Completions to custom providers.
+      autolith = "${inputs'.llm-agents.packages.autolith}/bin/autolith";
       providers = lib.filterAttrs (_: p: p.apis.openai-chat != null) config.dotfiles.ai.providers;
+      ordinaryProviders = lib.filterAttrs (id: _: id != "cliproxy") providers;
       registration = id: p: ''
         (register-openai-compatible-provider
          :name ${builtins.toJSON id}
          :description ${builtins.toJSON id}
          :endpoint ${builtins.toJSON "${p.apis.openai-chat}/chat/completions"}
-         :models-endpoint ${builtins.toJSON "${p.apis.openai-chat}/models"}${lib.optionalString (id == "cliproxy") "\n :claude-durable-cache-p t"})
+         :models-endpoint ${builtins.toJSON "${p.apis.openai-chat}/models"})
       '';
+      cliproxy = providers.cliproxy or null;
+      cliproxyExtension = lib.replaceStrings
+        ["@OPENAI_ENDPOINT@" "@ANTHROPIC_ENDPOINT@" "@MODELS_ENDPOINT@"]
+        (map builtins.toJSON [
+          "${cliproxy.apis.openai-chat}/chat/completions"
+          "${cliproxy.apis.anthropic}/v1/messages"
+          "${cliproxy.apis.openai-chat}/models"
+        ])
+        (builtins.readFile ./_config/cliproxy.lisp);
     in {
       home.packages = [autolithPkg];
       sops.secrets.octen_api_key.sopsFile = ../../../../secrets/shared/octen.yaml;
@@ -59,7 +52,10 @@
         "autolith/site/init.lisp".source = config.lib.mutableSources.source ./_config/site/init.lisp;
         "autolith/pstack-models.md".source = config.lib.mutableSources.source ./_config/pstack-models.md;
         "autolith/pstack.lisp".source = config.lib.mutableSources.source ./_config/pstack.lisp;
-        "autolith/providers.lisp".text = lib.concatStrings (lib.mapAttrsToList registration providers);
+        "autolith/providers.lisp".text = ''
+          ${lib.optionalString (cliproxy != null) cliproxyExtension}
+          ${lib.concatStrings (lib.mapAttrsToList registration ordinaryProviders)}
+        '';
       };
       # Autolith keeps each provider's key in its private credential store. `auth <id>` reads the key
       # from stdin when it is not a terminal, so systemd feeds it from the key file (never argv or the
