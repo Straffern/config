@@ -1,4 +1,3 @@
-;;;; Deterministic offline checks for the site-owned CLIProxy extension.
 (in-package #:autolith)
 
 (labels ((registration (name) (provider-registration-find name))
@@ -36,7 +35,6 @@
       (assert (typep replacement 'cliproxy-anthropic-provider))
       (assert (eq (provider-credential-manager provider)
                   (provider-credential-manager replacement))))
-    ;; Exercise both discovery registrations against one synthetic catalog.
     (let ((original (symbol-function 'openai-compatible--fetch-models))
           (entries (mapcar (lambda (id) (json-object "id" id))
                            '("claude-opus-5" "gpt-6" "claude-custom-alias" "gemini-4"))))
