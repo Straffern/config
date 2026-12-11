@@ -23,6 +23,12 @@
     (assert (eq :anthropic-messages (provider-registration-protocol claude)))
     (assert (string= *cliproxy-openai-endpoint* (provider-registration-endpoint openai)))
     (assert (string= *cliproxy-anthropic-endpoint* (provider-registration-endpoint claude)))
+    ;; Declared models make direct Claude routes available before the first discovery refresh.
+    (let ((models (mapcar #'provider-model-name (provider-registration-models claude))))
+      (dolist (name '("claude-opus-5-5" "claude-sonnet-5-5"
+                      "claude-haiku-5-5" "claude-fable-5-2"))
+        (assert (member name models :test #'string=)))
+      (assert (not (find "agy/" models :test #'uiop:string-prefix-p))))
     (assert (typep provider 'cliproxy-anthropic-provider))
     (assert (string= "cliproxy"
                      (api-key-credential-source-provider-name

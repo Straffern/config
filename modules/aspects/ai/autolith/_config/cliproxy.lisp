@@ -73,6 +73,10 @@
  "cliproxy-claude"
  :description "cliproxy-claude"
  :family :anthropic
+ :models '("claude-opus-5-5"
+           "claude-sonnet-5-5"
+           "claude-haiku-5-5"
+           "claude-fable-5-2")
  :model-discovery (lambda (configuration) (cliproxy-discover-models configuration t))
  :model-discovery-endpoint *cliproxy-models-endpoint*
  :protocol :anthropic-messages
