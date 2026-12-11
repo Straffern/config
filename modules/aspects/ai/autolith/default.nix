@@ -1,7 +1,7 @@
 {den, ...}: {
   # Config is mutable; the binary comes from llm-agents, pinned with the rest of the harnesses.
   den.aspects.ai.autolith = {
-    includes = [den.aspects.development.mutable-source];
+    includes = [den.aspects.development.mutable-source den.aspects.security.sops];
 
     homeManager = {
       config,
@@ -16,10 +16,11 @@
         name = "autolith";
         pkg = inputs'.llm-agents.packages.autolith;
         env.AUTOLITH_SITE_CONFIG_ROOT = siteDir;
+        env.AUTOLITH_WEB_SEARCH = "disabled";
       };
       autolith = "${inputs'.llm-agents.packages.autolith}/bin/autolith";
-      # Autolith speaks OpenAI Chat Completions to custom providers.
       providers = lib.filterAttrs (_: p: p.apis.openai-chat != null) config.dotfiles.ai.providers;
+      ordinaryProviders = lib.filterAttrs (id: _: id != "cliproxy") providers;
       registration = id: p: ''
         (register-openai-compatible-provider
          :name ${builtins.toJSON id}
@@ -27,14 +28,34 @@
          :endpoint ${builtins.toJSON "${p.apis.openai-chat}/chat/completions"}
          :models-endpoint ${builtins.toJSON "${p.apis.openai-chat}/models"})
       '';
+      cliproxy = providers.cliproxy or null;
+      cliproxyExtension = lib.replaceStrings
+        ["@OPENAI_ENDPOINT@" "@ANTHROPIC_ENDPOINT@" "@MODELS_ENDPOINT@"]
+        (map builtins.toJSON [
+          "${cliproxy.apis.openai-chat}/chat/completions"
+          "${cliproxy.apis.anthropic}/v1/messages"
+          "${cliproxy.apis.openai-chat}/models"
+        ])
+        (builtins.readFile ./_config/cliproxy.lisp);
     in {
       home.packages = [autolithPkg];
+      sops.secrets.octen_api_key.sopsFile = ../../../../secrets/shared/octen.yaml;
+      sops.templates."autolith-mcp.sexp" = {
+        path = "${config.xdg.configHome}/autolith/mcp.sexp";
+        mode = "0600";
+        content = ''
+          (:version 1 :servers ((:name "octen" :transport (:type :http :url "https://mcp.octen.ai/mcp?octenApiKey=${config.sops.placeholder.octen_api_key}"))))
+        '';
+      };
       xdg.configFile = {
         "autolith/init.lisp".source = config.lib.mutableSources.source ./_config/init.lisp;
         "autolith/site/init.lisp".source = config.lib.mutableSources.source ./_config/site/init.lisp;
         "autolith/pstack-models.md".source = config.lib.mutableSources.source ./_config/pstack-models.md;
         "autolith/pstack.lisp".source = config.lib.mutableSources.source ./_config/pstack.lisp;
-        "autolith/providers.lisp".text = lib.concatStrings (lib.mapAttrsToList registration providers);
+        "autolith/providers.lisp".text = ''
+          ${lib.optionalString (cliproxy != null) cliproxyExtension}
+          ${lib.concatStrings (lib.mapAttrsToList registration ordinaryProviders)}
+        '';
       };
       # Autolith keeps each provider's key in its private credential store. `auth <id>` reads the key
       # from stdin when it is not a terminal, so systemd feeds it from the key file (never argv or the
