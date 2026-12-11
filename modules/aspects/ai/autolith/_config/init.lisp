@@ -8,6 +8,33 @@
 
 (setf (config :prompt-cache-ttl) :1h)
 
+;;; Annealing reviewers often cite evidence as "TRACE-ID: commentary", which the exact-ID check in
+;;; annealing--decision rejects (unchanged through 0.76). Reduce such entries to the selected
+;;; trace ID they contain before the stock validator runs; anything else passes through unchanged.
+(defun annealing-evidence--normalize (entry trace-ids)
+  "Return decision ENTRY with each evidence string that contains a selected trace ID replaced by it."
+  (flet ((cited-id (cited)
+           (or (find cited trace-ids :test #'equal)
+               (and (stringp cited) (find-if (lambda (id) (search id cited)) trace-ids))
+               cited)))
+    (or (ignore-errors
+         (cons (first entry)
+               (mapcar (lambda (field)
+                         (if (equal (first field) "evidence")
+                             (list "evidence"
+                                   (cons (first (second field))
+                                         (remove-duplicates (mapcar #'cited-id (rest (second field)))
+                                                            :test #'equal)))
+                             field))
+                       (rest entry))))
+        entry)))
+
+(unless (sb-int:encapsulated-p 'annealing--decision 'annotated-evidence)
+  (sb-int:encapsulate 'annealing--decision 'annotated-evidence
+                      (lambda (decide entry snapshot trace-ids)
+                        (funcall decide (annealing-evidence--normalize entry trace-ids)
+                                 snapshot trace-ids))))
+
 (define-context-contributor octen-web-search (request)
   "Route web search directly to Octen, outside the model gateway."
   (unless (or (request-context-compaction-p request)
