@@ -86,9 +86,7 @@ Missing files, cycles and lines in fenced code blocks stay as written."
                                            (system-prompt--context-value (namestring path))
                                            contents))))
     (when sections
-      (bounded-string
-       (format nil "Instructions from ~A follow, user-global first, then the project root; ~
-                    deeper files refine earlier ones. Respect them for work in this workspace.~2%~{~A~^~2%~}"
-               (if (rest sections) "AGENTS.md files" "AGENTS.md")
-               sections)
-       :limit *workspace-instructions-limit*))))
+      (format nil "Instructions from ~A follow, user-global first, then the project root; ~
+                   deeper files refine earlier ones. Respect them for work in this workspace.~2%~{~A~^~2%~}"
+              (if (rest sections) "AGENTS.md files" "AGENTS.md")
+              sections))))
