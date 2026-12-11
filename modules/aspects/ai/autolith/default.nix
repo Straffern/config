@@ -12,13 +12,29 @@
     }: let
       # Terminal clients load only the site layer (not init.lisp), so client UI hooks live under site/.
       siteDir = "${config.xdg.configHome}/autolith/site";
+      upstreamAutolith = inputs'.llm-agents.packages.autolith;
+      patchedAutolith = upstreamAutolith.override ({pkgs, ...}: {
+        pkgs = pkgs // {
+          sbcl = pkgs.sbcl // {
+            buildASDFSystem = args:
+              pkgs.sbcl.buildASDFSystem (args
+                // lib.optionalAttrs (args.pname == "autolith") {
+                  src = pkgs.applyPatches {
+                    name = "autolith-claude-cache-source";
+                    inherit (args) src;
+                    patches = [./_claude-durable-cache.patch];
+                  };
+                });
+          };
+        };
+      });
       autolithPkg = (import ../_wrap.nix) {inherit pkgs;} {
         name = "autolith";
-        pkg = inputs'.llm-agents.packages.autolith;
+        pkg = patchedAutolith;
         env.AUTOLITH_SITE_CONFIG_ROOT = siteDir;
         env.AUTOLITH_WEB_SEARCH = "disabled";
       };
-      autolith = "${inputs'.llm-agents.packages.autolith}/bin/autolith";
+      autolith = "${patchedAutolith}/bin/autolith";
       # Autolith speaks OpenAI Chat Completions to custom providers.
       providers = lib.filterAttrs (_: p: p.apis.openai-chat != null) config.dotfiles.ai.providers;
       registration = id: p: ''
@@ -26,7 +42,7 @@
          :name ${builtins.toJSON id}
          :description ${builtins.toJSON id}
          :endpoint ${builtins.toJSON "${p.apis.openai-chat}/chat/completions"}
-         :models-endpoint ${builtins.toJSON "${p.apis.openai-chat}/models"})
+         :models-endpoint ${builtins.toJSON "${p.apis.openai-chat}/models"}${lib.optionalString (id == "cliproxy") "\n :claude-durable-cache-p t"})
       '';
     in {
       home.packages = [autolithPkg];
