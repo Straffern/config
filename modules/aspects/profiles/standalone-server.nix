@@ -69,8 +69,9 @@ in {
         };
         Service = {
           Type = "oneshot";
-          # User services get a minimal PATH; home-manager calls nix, and nix fetches with git.
-          Environment = "PATH=${lib.makeBinPath [pkgs.nix pkgs.git]}";
+          # User services get a minimal PATH; home-manager calls nix, nix fetches with git, and git's
+          # insteadOf rewrites GitHub https URLs (rex's private fetchGit inputs) to SSH.
+          Environment = "PATH=${lib.makeBinPath [pkgs.nix pkgs.git pkgs.openssh]}";
           # --refresh skips Nix's cached resolution of the branch. -b renames a pre-existing file
           # at a newly managed path to <file>.hm-backup; without it one such file fails every run.
           ExecStart = "${lib.getExe config.programs.home-manager.package} switch --refresh -b hm-backup --flake ${flake}";
