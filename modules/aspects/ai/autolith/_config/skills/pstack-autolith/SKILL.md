@@ -7,6 +7,10 @@ description: Map pstack (poteto-mode) harness terms to Autolith tools and comman
 
 poteto-mode names Cursor and Claude Code tools. Read them as these Autolith equivalents.
 
+## Skills
+
+`skill.load` is a round-trip barrier: issue one per response, as the last call; calls after it in the same response are rejected. Load principle skills one at a time.
+
 ## Subagents
 
 - `Task` or subagent: `child.spawn` (`name`, `task`, `context`, `isolation`). Give children that write files their own `isolation` worktree.

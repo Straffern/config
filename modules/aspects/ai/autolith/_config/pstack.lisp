@@ -83,7 +83,7 @@
 ;;;; Hints
 
 (defparameter *primary-instruction*
-  "PSTACK (operator setup in ~/.config/autolith/pstack.lisp). For non-trivial work, call skill.load poteto-mode, follow its matching playbook, and call skill.load pstack-autolith to read pstack's harness terms as Autolith tools. Quick questions and one-line edits skip this.")
+  "PSTACK (operator setup in ~/.config/autolith/pstack.lisp). For non-trivial work, call skill.load poteto-mode, follow its matching playbook, and call skill.load pstack-autolith to read pstack's harness terms as Autolith tools. skill.load is a round-trip barrier: issue one per response, as the last call; calls after it in the same response are rejected. Quick questions and one-line edits skip this.")
 
 (defparameter *worker-file*
   (merge-pathnames ".agents/skills/poteto-mode/worker.md" (user-homedir-pathname)))
