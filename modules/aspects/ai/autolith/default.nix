@@ -41,11 +41,13 @@
     in {
       home.packages = [autolithPkg];
       sops.secrets.octen_api_key.sopsFile = ../../../../secrets/shared/octen.yaml;
+      # Octen's tools only read the web. :approval :allow lets child agents, which cannot prompt
+      # for approval, call them; the default :prompt denies every child call.
       sops.templates."autolith-mcp.sexp" = {
         path = "${config.xdg.configHome}/autolith/mcp.sexp";
         mode = "0600";
         content = ''
-          (:version 1 :servers ((:name "octen" :transport (:type :http :url "https://mcp.octen.ai/mcp?octenApiKey=${config.sops.placeholder.octen_api_key}"))))
+          (:version 1 :servers ((:name "octen" :approval :allow :transport (:type :http :url "https://mcp.octen.ai/mcp?octenApiKey=${config.sops.placeholder.octen_api_key}"))))
         '';
       };
       xdg.configFile = {
