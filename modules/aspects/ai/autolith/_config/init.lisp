@@ -120,3 +120,96 @@ Missing files, cycles and lines in fenced code blocks stay as written."
                    deeper files refine earlier ones. Respect them for work in this workspace.~2%~{~A~^~2%~}"
               (if (rest sections) "AGENTS.md files" "AGENTS.md")
               sections))))
+
+;;; Subdirectory AGENTS.md: the system prompt carries only the files from the project root down to
+;;; the working directory. When a read or edit touches a file deeper than that, append each AGENTS.md
+;;; between the working directory and the file to the tool result, once per conversation and again
+;;; after compaction. The methods specialize ARGUMENTS on T, so they run inside the stock
+;;; workspace-file :around methods (after authorization) without replacing them.
+(defvar *nested-instructions-delivered* (make-hash-table :test #'equal :synchronized t)
+  "Delivery key -> AGENTS.md truenames already delivered below the working directory.")
+
+(defparameter *nested-instructions-limit* 24000
+  "The characters of nested AGENTS.md text attached to one tool result.")
+
+(defun nested-instructions--pending-files (working-directory pathname delivered)
+  "Return undelivered AGENTS.md truenames between WORKING-DIRECTORY (exclusive) and PATHNAME,
+outermost first. DELIVERED lists truenames already sent in the conversation."
+  (let* ((root      (ignore-errors (truename (uiop:ensure-directory-pathname working-directory))))
+         (directory (if (uiop:directory-pathname-p pathname)
+                        pathname
+                        (uiop:pathname-directory-pathname pathname)))
+         (start     (ignore-errors (truename directory))))
+    (when (and root start (uiop:subpathp start root) (not (equal start root)))
+      (let ((files nil))
+        (loop for current = start then (uiop:pathname-parent-directory-pathname current)
+              until (or (equal current root)
+                        (equal current (uiop:pathname-parent-directory-pathname current)))
+              do (let ((candidate (ignore-errors (truename (merge-pathnames "AGENTS.md" current)))))
+                   (when (and candidate (not (member candidate delivered :test #'equal)))
+                     (push candidate files))))
+        files))))
+
+(defun nested-instructions-note (context pathname)
+  "Return the undelivered AGENTS.md text that applies to PATHNAME under CONTEXT, or NIL.
+Records each returned file as delivered to CONTEXT's conversation since its last compaction."
+  (let* ((conversation (tool-context-conversation context))
+         (key          (and conversation
+                            (list (conversation-identifier conversation)
+                                  (car (last (ignore-errors
+                                              (conversation-compaction-sequences conversation)))))))
+         (directory    (config :working-directory (tool-context-configuration context)))
+         (files        (and key directory
+                            (nested-instructions--pending-files
+                             directory pathname (gethash key *nested-instructions-delivered*))))
+         (sections     (loop for file in files
+                             for text = (instruction-file-expanded-text file)
+                             do (push file (gethash key *nested-instructions-delivered*))
+                             when (non-empty-string-p text)
+                               collect (format nil "From ~A:~2%~A" (namestring file) text))))
+    (when sections
+      (bounded-string
+       (format nil "~2%---~%Instructions for this subdirectory, delivered once per conversation. ~
+                    They refine the workspace AGENTS.md for work under it.~2%~{~A~^~2%~}"
+               sections)
+       :limit *nested-instructions-limit*))))
+
+(defun nested-instructions--append (result resource context)
+  "Append RESOURCE's undelivered subdirectory AGENTS.md text to successful text RESULT."
+  (let ((note (ignore-errors
+               (nested-instructions-note context (workspace-file-resource-pathname resource)))))
+    (when (and note (tool-result-success-p result) (null (tool-result-content-blocks result)))
+      (setf (slot-value result 'content) (concatenate 'string (tool-result-content result) note))))
+  result)
+
+(defmethod resource-tool-read :around
+    ((resource workspace-file-resource) (tool resource-read-tool) (context tool-context) arguments)
+  (declare (ignore tool arguments))
+  (nested-instructions--append (call-next-method) resource context))
+
+(defmethod resource-tool-edit :around
+    ((resource workspace-file-resource) (tool resource-edit-tool) (context tool-context) arguments)
+  (declare (ignore tool arguments))
+  (nested-instructions--append (call-next-method) resource context))
+
+;;; Sandbox: protect each workspace's metadata entry as what it is. A jj or git worktree has a
+;;; `.git` file (a pointer), which upstream (cl-exec-sandbox 5011603) always mounts as a directory.
+(in-package #:cl-exec-sandbox)
+
+(defun rules--metadata-rules (policy)
+  "Return read-only metadata rules nested below writable project roots, protecting an existing
+regular file such as a worktree's .git pointer as a file and anything else as a directory."
+  (loop for root in (sandbox-policy-workspace-roots policy)
+        append
+        (loop for name in (sandbox-policy-protected-metadata-names policy)
+              for file-path = (merge-pathnames (uiop:parse-unix-namestring name) root)
+              for directory-path = (merge-pathnames (uiop:ensure-directory-pathname name) root)
+              collect (rules--resolved-rule
+                       (if (and (uiop:file-exists-p file-path)
+                                (not (uiop:directory-exists-p directory-path)))
+                           file-path
+                           directory-path)
+                       :read
+                       :protected-metadata))))
+
+(in-package #:autolith)
