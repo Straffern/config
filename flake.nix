@@ -4,6 +4,10 @@
   outputs = inputs: builtins.removeAttrs (inputs.flake-parts.lib.mkFlake {inherit inputs;} (inputs.import-tree ./modules)) ["overlays"];
 
   inputs = {
+    bootvine = {
+      url = "git+https://codeberg.org/wvhulle/bootvine";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     cliproxy-antigravity = {
       url = "github:adeebahmad01/cliproxy-antigravity/v0.12.0";
       flake = false;

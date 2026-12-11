@@ -74,6 +74,7 @@
       den.aspects.platform.battery
       den.aspects.platform.environment
       den.aspects.platform.boot
+      den.aspects.platform.bootvine
     ];
     provides.alex = {
       includes = [
