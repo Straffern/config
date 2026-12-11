@@ -24,6 +24,8 @@
           auto-optimise-store = true;
           use-xdg-base-directories = true;
           lazy-trees = true;
+          # Builders start directly in their own cgroup (Determinate Nix 3.24.2+), ~22% faster on many small builds.
+          use-cgroups = true;
           experimental-features = [
             "nix-command"
             "flakes"
@@ -74,6 +76,8 @@
       };
       systemd.services.nix-daemon.serviceConfig = {
         CPUWeight = 50;
+        # use-cgroups needs the daemon to own its cgroup subtree.
+        Delegate = "yes";
         IOWeight = 50;
         # journald stamps all daemon output priority 6, ERRORs included, so LogLevelMax cannot
         # separate noise from failures. Drop the per-connection lines and determinate-nixd's
