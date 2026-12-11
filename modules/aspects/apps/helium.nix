@@ -8,9 +8,12 @@
     inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  # Keep long-running browsers reachable when /tmp is cleaned.
   den.aspects.apps.helium.nixos.systemd.tmpfiles.rules = [
+    # Keep long-running browsers reachable when /tmp is cleaned.
     "x /tmp/org.chromium.Chromium.*/SingletonCookie - - - -"
+    # Users may write managed policy so Noctalia can set BrowserThemeColor, as Omarchy does.
+    # Chromium enforces policy dir ownership only for snaps.
+    "d /etc/chromium/policies/managed 0775 root users -"
   ];
 
   den.aspects.apps.helium.homeManager = {
