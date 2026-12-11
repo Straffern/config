@@ -10,7 +10,8 @@
       pkgs,
       ...
     }: let
-      # Terminal clients load only the site layer (not init.lisp), so client UI hooks live under site/.
+      # Terminal clients load only the site layer (not init.lisp), and the sidebar reads the client's
+      # keybindings, so client UI settings live under site/.
       siteDir = "${config.xdg.configHome}/autolith/site";
       autolithPkg = (import ../_wrap.nix) {inherit pkgs;} {
         name = "autolith";
