@@ -36,7 +36,20 @@
   # deploy-rs opens several ssh sessions, two at once; one short-lived shared connection
   # keeps that to a single server-key passphrase prompt.
   deploy.sshOpts = ["-o" "ControlMaster=auto" "-o" "ControlPath=~/.ssh/cm-%C" "-o" "ControlPersist=60"];
-  deploy.nodes = lib.mapAttrs mkNode enabledHosts;
+  deploy.nodes =
+    lib.mapAttrs mkNode enabledHosts
+    // {
+      # Standalone home, not a Den host: `deploy .#gronkilous` == `home-manager switch -b backup`.
+      gronkilous = {
+        hostname = "gronkilous";
+        sshUser = "alex";
+        user = "alex";
+        profiles.home.path =
+          inputs.deploy-rs.lib.x86_64-linux.activate.custom
+          config.flake.homeConfigurations."alex@gronkilous".activationPackage
+          "HOME_MANAGER_BACKUP_EXT=backup $PROFILE/activate";
+      };
+    };
 in {
   config = {
     den.schema.host = {lib, ...}: {
