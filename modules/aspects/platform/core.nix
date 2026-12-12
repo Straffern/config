@@ -32,6 +32,7 @@
             "fetch-tree"
             "pipe-operators"
             "parallel-eval"
+            "cgroups"
           ];
           warn-dirty = false;
           system-features = [
