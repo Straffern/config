@@ -30,7 +30,8 @@
          :models-endpoint ${builtins.toJSON "${p.apis.openai-chat}/models"})
       '';
       cliproxy = providers.cliproxy or null;
-      cliproxyExtension = lib.replaceStrings
+      cliproxyExtension =
+        lib.replaceStrings
         ["@OPENAI_ENDPOINT@" "@ANTHROPIC_ENDPOINT@" "@MODELS_ENDPOINT@"]
         (map builtins.toJSON [
           "${cliproxy.apis.openai-chat}/chat/completions"
