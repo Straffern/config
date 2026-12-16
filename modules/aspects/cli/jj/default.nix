@@ -91,13 +91,13 @@ in {
               inherit ((import ./_config/aliases.nix {inherit pkgs lib;})) aliases;
               revset-aliases = import ./_config/revsets.nix {
                 userName = "Alexander Flensborg";
-                email = "alex@flensborg.dev";
+                email = "14233825+Straffern@users.noreply.github.com";
               };
               fsmonitor.backend = "watchman";
               fsmonitor.watchman.register-snapshot-trigger = false;
 
               user = {
-                email = "alex@flensborg.dev";
+                email = "14233825+Straffern@users.noreply.github.com";
                 name = "Alexander Flensborg";
               };
 
