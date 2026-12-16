@@ -1,0 +1,12 @@
+* Workspace admission criteria
+
+Compare related definitions before adding one. Prefer procedures that perform
+work and return usable results. Keep a checklist only for non-obvious ordering,
+constraints or failure modes supported by evidence. Skip generic advice and
+one-off task summaries. Submit no additions when nothing qualifies.
+
+Use rules for repeatable deductions. Reuse visible schemas and include only
+missing predicates. Each argument needs a name and a type. Example of the
+JSON to encode as the rule source string (illustrative, not evidence):
+
+{"predicates":[{"predicate":"build.failed","arguments":[{"name":"target","type":"string"}]},{"predicate":"build.attempted","arguments":[{"name":"target","type":"string"}]}],"premises":[["build.failed","?target"]],"conclusion":["build.attempted","?target"]}

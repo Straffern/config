@@ -53,6 +53,7 @@
       };
       xdg.configFile = {
         "autolith/init.lisp".source = config.lib.mutableSources.source ./_config/init.lisp;
+        "autolith/knowledge".source = config.lib.mutableSources.source ./_config/knowledge;
         "autolith/site/init.lisp".source = config.lib.mutableSources.source ./_config/site/init.lisp;
         "autolith/pstack-models.md".source = config.lib.mutableSources.source ./_config/pstack-models.md;
         "autolith/pstack.lisp".source = config.lib.mutableSources.source ./_config/pstack.lisp;
