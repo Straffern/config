@@ -34,7 +34,7 @@
             settings = {
               user = {
                 name = "Alexander Flensborg";
-                email = "alex@flensborg.dev";
+                email = "14233825+Straffern@users.noreply.github.com";
                 signingkey = "~/.ssh/github.pub";
               };
               alias = {
