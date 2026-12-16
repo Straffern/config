@@ -45,6 +45,14 @@
      :priority 30
      :lifetime :while-relevant)))
 
+(define-context-contributor foreground-knowledge (request)
+  "Guide knowledge capture during ordinary tool-enabled work."
+  (unless (or (request-context-compaction-p request)
+              (zerop (length (request-context-tool-namespaces request))))
+    (make-context-contribution
+     :identifier "foreground-knowledge"
+     :instruction "When you learn something reusable, update existing knowledge first. Record durable observations and user corrections as sourced facts. For repeatable deductions, define typed predicates and rules. When a failure recurs, save a diagnosis with competing causes and probes that distinguish them. Encode verified tool prerequisites and observable effects as contracts. Prefer procedures that perform the work over functions that return checklists. Keep temporary commitments in the agenda."
+     :priority 30)))
 ;;; Fits about 60 skills at the 200-character description limit (upstream default 3500).
 (setf *skill-catalog-character-budget* 16000)
 
