@@ -27,3 +27,19 @@
                                  :now (get-universal-time))))
   (assert (search example (annealing--review-task)))
   (assert (= 1 (length (knowledge-base-active-rules staged :workspace "test")))))
+
+(let* ((base (make-instance 'knowledge-base :pathname #p"test.sexp"))
+       (snapshot (list :workspace "test" :base base
+                       :objects '((:kind :procedure :id "due"))
+                       :catalog '((:kind :procedure :id "shown" :source "sample"))))
+       (now (get-universal-time)))
+  (assert (null (review-procedure-index snapshot)))
+  (loop for (workspace id) in '(("test" "due") ("test" "shown") ("test" "hidden")
+                                ("test" "obsolete") ("elsewhere" "foreign"))
+        do (knowledge--reduce #p"test.sexp" base
+                              (procedure--definition-record workspace id
+                                "(lambda (&key) \"Example.\" :private-body)" :now now)))
+  (knowledge--reduce #p"test.sexp" base (procedure--retirement-record "test" "obsolete" now))
+  (let ((views (annealing--review-context snapshot nil)))
+    (assert (= 2 (length views)))
+    (assert (equal (getf (second views) :content) (format nil "- hidden: Example.~%")))))

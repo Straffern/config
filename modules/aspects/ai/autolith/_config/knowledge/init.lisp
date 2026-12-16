@@ -41,3 +41,29 @@
     (lambda (decide entry snapshot trace-ids)
       (funcall decide (annealing-evidence--normalize entry trace-ids)
                snapshot trace-ids))))
+
+(defun review-procedure-index (snapshot)
+  "Summarize active procedures absent from the review, using only its workspace snapshot."
+  (let* ((shown (loop for key in '(:objects :catalog)
+                      append (loop for item in (getf snapshot key)
+                                   when (eq (getf item :kind) :procedure) collect (getf item :id))))
+         (entries (knowledge-base-procedures (getf snapshot :base) (getf snapshot :workspace)))
+         (rows (loop for entry in entries for id = (getf entry :id)
+                     unless (or (getf entry :retired-p) (member id shown :test #'equal))
+                       collect (knowledge-catalog--row id (handler-case (procedure-documentation entry)
+                                                            (knowledge-error () nil)))))
+         (limit (knowledge-catalog--description-budget rows 8192)))
+    (when rows
+      (with-output-to-string (out)
+        (loop for (id doc) in rows do
+          (format out "- ~A~@[: ~A~]~%" id (knowledge-catalog--description doc limit)))))))
+
+(unless (sb-int:encapsulated-p 'annealing--review-context 'workspace-index)
+  (sb-int:encapsulate 'annealing--review-context 'workspace-index
+    (lambda (original snapshot facts)
+      (let ((views (funcall original snapshot facts))
+            (index (review-procedure-index snapshot)))
+        (if index
+            (append views (list (list :label "Other workspace procedures (summaries only)"
+                                      :content index)))
+            views)))))

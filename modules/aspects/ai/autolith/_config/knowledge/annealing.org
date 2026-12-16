@@ -1,5 +1,8 @@
 * Workspace admission criteria
 
+Use the snapshot and supplementary procedure index instead of requesting
+fact: resources. Treat summaries as leads, not proof of implementation.
+Skip uncertain duplicates rather than overwriting unseen definitions.
 Compare related definitions before adding one. Prefer procedures that perform
 work and return usable results. Keep a checklist only for non-obvious ordering,
 constraints or failure modes supported by evidence. Skip generic advice and
