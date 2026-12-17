@@ -117,7 +117,14 @@ require("shell")
 
 local function opacity_step(delta)
 	return hl.dsp.exec_cmd(string.format(
-		[[n=$(hyprctl getprop active opacity | awk '{ n = $1 + %s; if (n < 0.1) n = 0.1; if (n > 1) n = 1; print n }'); hyprctl dispatch "hl.dsp.window.set_prop({ prop = 'opacity', value = '$n' })"]],
+		[[
+			n=$(hyprctl getprop active opacity | awk '{ n = $1 + %s; if (n < 0.1) n = 0.1; if (n > 1) n = 1; print n }')
+			batch=''
+			for prop in opacity opacity_inactive opacity_fullscreen; do
+				batch="$batch dispatch hl.dsp.window.set_prop({ prop = '$prop', value = '$n' });"
+			done
+			hyprctl --batch "${batch%%;}"
+		]],
 		delta
 	))
 end
