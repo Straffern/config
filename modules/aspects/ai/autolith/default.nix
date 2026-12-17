@@ -13,11 +13,14 @@
       # Terminal clients load only the site layer (not init.lisp), and the sidebar reads the client's
       # keybindings, so client UI settings live under site/.
       siteDir = "${config.xdg.configHome}/autolith/site";
+      env = {
+        AUTOLITH_SITE_CONFIG_ROOT = siteDir;
+        AUTOLITH_WEB_SEARCH = "disabled";
+      };
       autolithPkg = (import ../_wrap.nix) {inherit pkgs;} {
         name = "autolith";
         pkg = inputs'.llm-agents.packages.autolith;
-        env.AUTOLITH_SITE_CONFIG_ROOT = siteDir;
-        env.AUTOLITH_WEB_SEARCH = "disabled";
+        inherit env;
       };
       autolith = "${inputs'.llm-agents.packages.autolith}/bin/autolith";
       providers = lib.filterAttrs (_: p: p.apis.openai-chat != null) config.dotfiles.ai.providers;
@@ -41,6 +44,7 @@
         (builtins.readFile ./_config/cliproxy.lisp);
     in {
       home.packages = [autolithPkg];
+      home.sessionVariables = env;
       sops.secrets.octen_api_key.sopsFile = ../../../../secrets/shared/octen.yaml;
       # Octen's tools only read the web. :approval :allow lets child agents, which cannot prompt
       # for approval, call them; the default :prompt denies every child call.
