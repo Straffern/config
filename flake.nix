@@ -9,7 +9,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     cliproxy-antigravity = {
-      url = "github:adeebahmad01/cliproxy-antigravity/v0.12.0";
+      url = "github:adeebahmad01/cliproxy-antigravity/main";
       flake = false;
     };
     dank-greeter = {

@@ -2,11 +2,11 @@
   buildGoModule,
   src,
 }:
-# CLIProxyAPI loads plugins as C shared objects. Built from the pinned source tag by choice (not the release .so zips).
+# CLIProxyAPI loads plugins as C shared objects.
 # The module has no dependencies, so there is nothing to vendor.
 buildGoModule {
   pname = "cliproxy-antigravity";
-  version = "0.10.0";
+  version = "unstable-${src.shortRev}";
   inherit src;
   vendorHash = null;
   env.CGO_ENABLED = "1";
