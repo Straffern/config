@@ -115,6 +115,8 @@ hl.window_rule({ match = { class = "^(com\\.gabm\\.satty)$" }, float = true })
 -- The desktop shell aspect (DMS or Noctalia) links its fragment to hypr/shell.lua.
 require("shell")
 
+hl.window_rule({ match = { class = "^dev\\.shuv\\.rex-rune$" }, opacity = 0.7 })
+
 local function opacity_step(delta)
 	return hl.dsp.exec_cmd(string.format(
 		[[
