@@ -53,6 +53,16 @@ in {
       home = agyHome;
     });
     clientKeys = map (dir: config.sops.placeholder."gateway_client_${dir}") config.services.ai-gateway.clients;
+    catalog = builtins.fromJSON (builtins.readFile ./_opencode.json);
+    opencode = plan: path: {
+      name = "opencode-${plan}";
+      prefix = "opencode-${plan}";
+      base-url = "https://opencode.ai/inference${path}/openai/v1";
+      headers.User-Agent = "CLIProxyAPI/${llmAgents.cli-proxy-api.version}";
+      headers.X-OpenCode-Session = "$CPA-SESSION-ID";
+      keys = [{api-key = config.sops.placeholder.opencode_api_key;}];
+      models = map (name: {inherit name;}) catalog.${plan};
+    };
     # Stable server id: CLIProxyAPI keys its persisted state by it, so it must not change per deploy.
     serverId = let
       hash = builtins.hashString "sha256" "cliproxy-server:${config.networking.hostName}";
@@ -68,6 +78,7 @@ in {
         description = "CLIProxyAPI server";
       };
 
+      sops.secrets.opencode_api_key.sopsFile = inputs.self + "/secrets/${config.networking.hostName}/opencode.yaml";
       sops.templates."cliproxy-config" = {
         owner = unitUser;
         restartUnits = ["cliproxyapi.service"];
@@ -90,6 +101,9 @@ in {
             auth-dir: "${stateDir}/.cli-proxy-api"
           routing:
             strategy: "round-robin"
+            force-model-prefix: true
+          api-keys:
+            openai-compatibility: ${builtins.toJSON [(opencode "go" "/go") (opencode "zen" "")]}
           plugins:
             enabled: true
             dir: "${plugin}/lib"
