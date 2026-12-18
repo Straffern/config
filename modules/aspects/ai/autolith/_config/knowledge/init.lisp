@@ -69,3 +69,4 @@
             views)))))
 
 (load (merge-pathnames "routing.lisp" *load-truename*))
+(load (merge-pathnames "admission.lisp" *load-truename*))

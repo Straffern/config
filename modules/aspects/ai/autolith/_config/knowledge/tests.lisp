@@ -62,3 +62,21 @@
 
 (load (merge-pathnames "evaluation.lisp" *load-truename*))
 (assert (null (platform-primary #p"/unrelated/")))
+
+(let* ((base (make-instance 'knowledge-base :pathname #p"test.sexp"))
+       (snapshot (list :base base :workspace "/test/"))
+       (source "(lambda (&key) 42)"))
+  (knowledge--reduce #p"test.sexp" base (procedure--definition-record "/test/" "old" source :now 1))
+  (flet ((allow (id text traces)
+           (review-addition-p (list :kind :procedure :action "define" :id id :source text :evidence traces)
+                              snapshot)))
+    (assert (allow "old" "revision" '("one")))
+    (assert (not (allow "new" "new" '("one" "one"))))
+    (assert (not (allow "new" source '("one" "two"))))
+    (assert (allow "new" "new" '("one" "two")))))
+
+(load (merge-pathnames "probes.lisp" *load-truename*))
+(dolist (spec *platform-probes*)
+  (destructuring-bind (contract diagnosis) (platform-probe-payload spec)
+    (assert (equal (gethash "command" (gethash "when" contract))
+                   (gethash "command" (gethash "arguments" (aref (gethash "probes" diagnosis) 0)))))))

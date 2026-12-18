@@ -44,3 +44,12 @@
     (list :reviews reviews :defined-ids (hash-table-count definitions) :redefinitions revisions
           :identical repeats :retirements retired :successful-calls ok :failed-calls failed
           :successful-ids (hash-table-count used) :unmatched missed :unreadable unreadable)))
+
+(defun procedure-neighbors (base workspace &optional (minimum 1/2))
+  (let ((entries (loop for e in (knowledge-base-procedures base workspace)
+                       unless (getf e :retired-p) collect (cons (getf e :id) (review-signature-terms e)))))
+    (sort (loop for (left . others) on entries
+                append (loop for right in others
+                             for score = (procedure-overlap (cdr left) (cdr right))
+                             when (>= score minimum) collect (list score (car left) (car right))))
+          #'> :key #'first)))
