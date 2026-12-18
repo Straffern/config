@@ -13,3 +13,7 @@ For Platform background additions, require two distinct evidence IDs. This is a 
 Use procedure-neighbors with a base, workspace and Dice threshold to shortlist pairs for source review. Similar documentation alone does not establish equivalence.
 
 Load probes.lisp explicitly. For each member of *platform-probes*, platform-probe-payload returns a contract operation and diagnosis.run arguments. Review and admit each contract in the target checkout after defining ht.probe(sample entity, topic entity, result entity) keyed by sample and topic. Supply a fresh sample for every run. PR checks inspect the single bookmark on @- and require gh. Confirm required checks independently. The editor probe detects only direct jj children in the current directory.
+
+* Review evidence
+
+For each procedure due for review, compare direct calls in the checkout across revisions, last result date and up to two similar definitions. Inspect the sources before retiring anything. Only aggregate counts, dates and procedure names enter the review. The in-memory chunk cache uses file length and modification time. Restart after replacing transcripts with files of identical size and timestamp.

@@ -12,6 +12,7 @@ For Platform only, new procedures require two distinct selected traces with sepa
 Revise an existing procedure when one correction is enough. If evidence shows a
 replacement covers every use of a due procedure, cite it and retire the redundant
 one. Lack of recent calls alone is inconclusive.
+Compare similar candidates against actual definitions and outcomes before recommending replacement. Usage counts span revisions. Investigate failures before treating them as evidence against a procedure.
 
 Use rules for repeatable deductions. Reuse visible schemas and include only
 missing predicates. Each argument needs a name and a type. Example of the

@@ -70,3 +70,15 @@
 
 (load (merge-pathnames "routing.lisp" *load-truename*))
 (load (merge-pathnames "admission.lisp" *load-truename*))
+(load (merge-pathnames "evaluation.lisp" *load-truename*))
+
+(unless (sb-int:encapsulated-p 'annealing--review-context 'usage)
+  (sb-int:encapsulate 'annealing--review-context 'usage
+    (lambda (original snapshot facts)
+      (let ((views (funcall original snapshot facts))
+            (usage (handler-case (review-usage snapshot)
+                     (error () "Procedure history unavailable."))))
+        (if usage
+            (append views (list (list :label "Checkout procedure usage and similar candidates"
+                                      :content usage)))
+            views)))))

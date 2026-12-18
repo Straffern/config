@@ -41,7 +41,8 @@
                                 "(lambda (&key) \"Example.\" :private-body)" :now now)))
   (knowledge--reduce #p"test.sexp" base (procedure--retirement-record "test" "obsolete" now))
   (let ((views (annealing--review-context snapshot nil)))
-    (assert (= 2 (length views)))
+    (assert (= 3 (length views)))
+    (assert (search "due: no observed calls" (getf (third views) :content)))
     (assert (equal (getf (second views) :content) (format nil "- hidden: Example.~%")))))
 
 (let ((entries (list (list :id "ash-codegen") (list :id "platform-stack-status"))))
@@ -80,3 +81,11 @@
   (destructuring-bind (contract diagnosis) (platform-probe-payload spec)
     (assert (equal (gethash "command" (gethash "when" contract))
                    (gethash "command" (gethash "arguments" (aref (gethash "probes" diagnosis) 0)))))))
+
+(let* ((args (json-encode (json-object "id" "example" "arguments" (json-object "text" "private"))))
+       (wire (json-encode (json-object "type" "function_call" "namespace" "procedure" "name" "run"
+                                       "call_id" "a" "arguments" args)))
+       (records (list (list :provider-item :wire-json wire)
+                      '(:tool-result :tool "procedure.run" :call-id "a" :status :ok :time 12))))
+  (with-input-from-string (stream (format nil "~{~S~%~}" records))
+    (assert (equal (review-call-events stream) '((:call "a" "example") (:result "a" :ok 12))))))
