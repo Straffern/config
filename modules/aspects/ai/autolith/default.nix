@@ -10,8 +10,6 @@
       pkgs,
       ...
     }: let
-      # Terminal clients load only the site layer (not init.lisp), and the sidebar reads the client's
-      # keybindings, so client UI settings live under site/.
       siteDir = "${config.xdg.configHome}/autolith/site";
       env = {
         AUTOLITH_SITE_CONFIG_ROOT = siteDir;
@@ -58,7 +56,7 @@
       xdg.configFile = {
         "autolith/init.lisp".source = config.lib.mutableSources.source ./_config/init.lisp;
         "autolith/knowledge".source = config.lib.mutableSources.source ./_config/knowledge;
-        "autolith/site/init.lisp".source = config.lib.mutableSources.source ./_config/site/init.lisp;
+        "autolith/tui.lisp".source = config.lib.mutableSources.source ./_config/tui.lisp;
         "autolith/pstack-models.md".source = config.lib.mutableSources.source ./_config/pstack-models.md;
         "autolith/pstack.lisp".source = config.lib.mutableSources.source ./_config/pstack.lisp;
         # cl-skills rejects skill files that resolve outside their root, so link the root itself.
