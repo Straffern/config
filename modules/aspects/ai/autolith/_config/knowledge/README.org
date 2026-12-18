@@ -1,0 +1,7 @@
+* Procedure discovery and reuse
+
+Load tests.lisp in a fresh Autolith worker. For a local audit load evaluation.lisp and call (procedure-audit directory workspace) with a data directory pathname and an exact checkout namestring including the trailing slash. Counts cover direct procedure.run results in retained chunks, grouped by the recorded directory. A successful tool call need not solve the task. Definitions include manual changes. Redefinitions include repairs and refinements.
+
+The request catalog ranks names and documentation against the latest message before truncation. Full catalog queries keep name order. Test discovery by asking a fresh child to check the parent for conflicts without naming tools. Verify diagnosis.run in its channel and check the new observation's source.
+
+On the first active procedure request per process in a sibling of ~/platform, compare the jj repo pointer with the primary repository. Import missing ht schemas and active rules plus the eight listed procedures in a single transaction. Local edits and retirements take precedence. Review contract admission separately in each checkout. Reverting the config stops future imports; previously imported definitions are workspace knowledge.

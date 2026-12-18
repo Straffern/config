@@ -43,3 +43,22 @@
   (let ((views (annealing--review-context snapshot nil)))
     (assert (= 2 (length views)))
     (assert (equal (getf (second views) :content) (format nil "- hidden: Example.~%")))))
+
+(let ((entries (list (list :id "ash-codegen") (list :id "platform-stack-status"))))
+  (assert (equal "platform-stack-status"
+                 (getf (first (rank-procedures entries "What is the stack status?")) :id)))
+  (assert (equal entries (rank-procedures entries "unrelated"))))
+
+(let* ((base (make-instance 'knowledge-base :pathname #p"test.sexp"))
+       (source "/source/") (target "/target/"))
+  (dolist (id '("platform-stack-status" "platform-merge-gate" "unrelated"))
+    (knowledge--reduce #p"test.sexp" base
+                       (procedure--definition-record source id "(lambda (&key) 42)" :now 1)))
+  (let ((records (platform-seed-records base source target)))
+    (assert (= 1 (length records)))
+    (assert (equal "platform-stack-status" (getf (rest (first records)) :id)))
+    (knowledge--reduce #p"test.sexp" base (first records))
+    (assert (null (platform-seed-records base source target)))))
+
+(load (merge-pathnames "evaluation.lisp" *load-truename*))
+(assert (null (platform-primary #p"/unrelated/")))

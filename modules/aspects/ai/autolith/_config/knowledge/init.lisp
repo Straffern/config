@@ -67,3 +67,5 @@
             (append views (list (list :label "Other workspace procedures (summaries only)"
                                       :content index)))
             views)))))
+
+(load (merge-pathnames "routing.lisp" *load-truename*))
