@@ -175,19 +175,13 @@ Records each returned file as delivered to CONTEXT's conversation since its last
 (in-package #:cl-exec-sandbox)
 
 (defun rules--metadata-rules (policy)
-  "Return read-only metadata rules nested below writable project roots, protecting an existing
-regular file such as a worktree's .git pointer as a file and anything else as a directory."
+  "Protect metadata at its actual file or directory. Keep masks for absent entries."
   (loop for root in (sandbox-policy-workspace-roots policy)
-        append
-        (loop for name in (sandbox-policy-protected-metadata-names policy)
-              for file-path = (merge-pathnames (uiop:parse-unix-namestring name) root)
-              for directory-path = (merge-pathnames (uiop:ensure-directory-pathname name) root)
-              collect (rules--resolved-rule
-                       (if (and (uiop:file-exists-p file-path)
-                                (not (uiop:directory-exists-p directory-path)))
-                           file-path
-                           directory-path)
-                       :read
-                       :protected-metadata))))
+        append (loop for name in (sandbox-policy-protected-metadata-names policy)
+                     for path = (merge-pathnames (uiop:parse-unix-namestring name) root)
+                     for target = (probe-file path)
+                     collect (rules--resolved-rule
+                              (or target (uiop:ensure-directory-pathname path))
+                              :read :protected-metadata))))
 
 (in-package #:autolith)
