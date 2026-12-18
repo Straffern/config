@@ -48,9 +48,9 @@ diff --git a/src/app/appearance_tests.rs b/src/app/appearance_tests.rs
 index 2c38bc1..3de7cce 100644
 --- a/src/app/appearance_tests.rs
 +++ b/src/app/appearance_tests.rs
-@@ -383,3 +383,33 @@ fn chrome_appearance_draws_at_normal_and_minimum_size() {
-         camera.snap(&mut rt, &format!("chrome-picker-{name}"));
-     }
+@@ -445,3 +445,33 @@
+     assert_eq!(rt.state.current_chrome_slot(), ChromeSlot::Manual);
+     assert!(palette().dark, "the manual default theme is dark");
  }
 +
 +#[test]
@@ -86,7 +86,7 @@ diff --git a/src/app/mod.rs b/src/app/mod.rs
 index 09d6fe7..9538bd2 100644
 --- a/src/app/mod.rs
 +++ b/src/app/mod.rs
-@@ -440,6 +440,37 @@ pub(crate) fn placeholder() -> Workspace {
+@@ -519,6 +519,37 @@ pub(crate) fn placeholder() -> Workspace {
      unreachable!("App::init builds the workspace")
  }
  
@@ -121,15 +121,15 @@ index 09d6fe7..9538bd2 100644
 +    });
 +}
 +
- pub enum StartupNotice {
-     Error(String),
-     Info(String),
-@@ -487,6 +518,8 @@ pub fn run(
+ /// Hands this launch's link to a Rex Rune window already open for the same settings on this
+ /// display: true once one took it, and this launch has nothing more to do.
+ pub fn forward_link(options: &Options) -> bool {
+@@ -589,6 +620,8 @@ pub fn run(
          ..AppSpec::new("Rex", size, placeholder, view)
      });
      let handle = app.handle();
 +    #[cfg(unix)]
 +    reload_theme_on_sigusr2(handle.clone());
-     // The window buttons Rex draws follow the desktop's layout, from the first answer on.
-     let layout_handle = handle.clone();
-     let _button_layout = platform::chrome::buttons::follow(move |layout| {
+     // Before the button layout's watch starts Rune's portal worker, so its first answer about
+     // the desktop's light or dark preference reaches the window.
+     let appearance_handle = handle.clone();
