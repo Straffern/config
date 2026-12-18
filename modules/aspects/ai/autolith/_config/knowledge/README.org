@@ -4,15 +4,19 @@ Load tests.lisp in a fresh Autolith worker. For a local audit load evaluation.li
 
 The request catalog ranks names and documentation against the latest message before truncation. Full catalog queries keep name order. Test discovery by asking a fresh child to check the parent for conflicts without naming tools. Verify diagnosis.run in its channel and check the new observation's source.
 
-On the first active procedure request per process in a sibling of ~/platform, compare the jj repo pointer with the primary repository. Import missing ht schemas and active rules plus the eight listed procedures in a single transaction. Local edits and retirements take precedence. Review contract admission separately in each checkout. Reverting the config stops future imports; previously imported definitions are workspace knowledge.
+* Repository policies
 
-* Platform admission and diagnostics
+Add a plist to *repository-policies* in routing.lisp. Set :root to the primary checkout directory relative to home, with a trailing slash. Matching uses the actual jj repository. Set :readers to approved procedure IDs and :prefix to a schema and rule namespace, for example ht. Omit either to skip that import. Matching readers rank higher on name hits.
 
-For Platform background additions, require two distinct evidence IDs. This is a conservative filter. Two IDs can describe the same incident, so review the underlying uses. Manual procedure definitions and revisions bypass this threshold. A single-trace review cannot introduce a new procedure.
+On the first active procedure request per process in a sibling checkout, import missing readers, schemas and active rules from the primary in one transaction. Local edits and retirements take precedence. Facts, permissions and contract admissions are checkout-specific. Removing a policy stops future imports. Existing copies are local definitions.
+
+Set :minimum-traces to the number of distinct evidence IDs required for new background procedures. Platform uses two. Review the uses separately because two traces can describe one incident. Manual definitions and revisions bypass this threshold.
 
 Use procedure-neighbors with a base, workspace and Dice threshold to shortlist pairs for source review. Similar documentation alone does not establish equivalence.
 
-Load probes.lisp explicitly. For each member of *platform-probes*, platform-probe-payload returns a contract operation and diagnosis.run arguments. Review and admit each contract in the target checkout after defining ht.probe(sample entity, topic entity, result entity) keyed by sample and topic. Supply a fresh sample for every run. PR checks inspect the single bookmark on @- and require gh. Confirm required checks independently. The editor probe detects only direct jj children in the current directory.
+* Diagnostics
+
+Load probes.lisp. For each spec in *repository-probes*, call (repository-probe-payload spec "ht." "heretask/platform") with your namespace and GitHub OWNER/REPO. Define the corresponding probe predicate with entity arguments sample, topic and result, keyed by sample and topic. Review and admit the returned contract locally before using the diagnosis.run arguments. Supply a fresh sample per run. PR checks require gh and one bookmark on @-. Confirm required checks independently. The editor probe detects only direct jj children in the current directory.
 
 * Review evidence
 

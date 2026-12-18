@@ -50,35 +50,45 @@
                  (getf (first (rank-procedures entries "What is the stack status?")) :id)))
   (assert (equal entries (rank-procedures entries "unrelated"))))
 
+(let ((*preferred-readers* '("stack-inspect")))
+  (assert (equal "stack-inspect"
+                 (getf (first (rank-procedures '((:id "stack-other") (:id "stack-inspect"))
+                                               "stack")) :id))))
+
 (let* ((base (make-instance 'knowledge-base :pathname #p"test.sexp"))
        (source "/source/") (target "/target/"))
   (dolist (id '("platform-stack-status" "platform-merge-gate" "unrelated"))
     (knowledge--reduce #p"test.sexp" base
                        (procedure--definition-record source id "(lambda (&key) 42)" :now 1)))
-  (let ((records (platform-seed-records base source target)))
+  (let ((records (repository-seed-records base source target (first *repository-policies*))))
     (assert (= 1 (length records)))
     (assert (equal "platform-stack-status" (getf (rest (first records)) :id)))
     (knowledge--reduce #p"test.sexp" base (first records))
-    (assert (null (platform-seed-records base source target)))))
+    (assert (null (repository-seed-records base source target (first *repository-policies*))))))
 
 (load (merge-pathnames "evaluation.lisp" *load-truename*))
-(assert (null (platform-primary #p"/unrelated/")))
+(assert (null (repository-policy #p"/unrelated/")))
 
 (let* ((base (make-instance 'knowledge-base :pathname #p"test.sexp"))
        (snapshot (list :base base :workspace "/test/"))
        (source "(lambda (&key) 42)"))
   (knowledge--reduce #p"test.sexp" base (procedure--definition-record "/test/" "old" source :now 1))
-  (flet ((allow (id text traces)
+  (flet ((allow (id text traces &optional (minimum 2))
            (review-addition-p (list :kind :procedure :action "define" :id id :source text :evidence traces)
-                              snapshot)))
+                              snapshot minimum)))
+    (assert (not (allow "new" "new" '("one" "two") 3)))
     (assert (allow "old" "revision" '("one")))
     (assert (not (allow "new" "new" '("one" "one"))))
     (assert (not (allow "new" source '("one" "two"))))
     (assert (allow "new" "new" '("one" "two")))))
 
 (load (merge-pathnames "probes.lisp" *load-truename*))
-(dolist (spec *platform-probes*)
-  (destructuring-bind (contract diagnosis) (platform-probe-payload spec)
+(assert (null (ignore-errors
+                (repository-probe-payload (first *repository-probes*) "test." "owner/repo;exit"))))
+(dolist (spec *repository-probes*)
+  (destructuring-bind (contract diagnosis) (repository-probe-payload spec "test." "example/project")
+    (when (member (first spec) '("ci-status" "pr-head") :test #'equal)
+      (assert (search "-R example/project " (gethash "command" (gethash "when" contract)))))
     (assert (equal (gethash "command" (gethash "when" contract))
                    (gethash "command" (gethash "arguments" (aref (gethash "probes" diagnosis) 0)))))))
 

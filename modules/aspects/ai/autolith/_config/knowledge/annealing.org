@@ -8,7 +8,7 @@ work and return usable results. Keep a checklist only for non-obvious ordering,
 constraints or failure modes supported by evidence. Skip generic advice and
 one-off task summaries. Submit no additions when nothing qualifies.
 
-For Platform only, new procedures require two distinct selected traces with separate successful uses.
+For new procedures, cite separate successful uses from distinct selected traces. Follow the repository evidence threshold.
 Revise an existing procedure when one correction is enough. If evidence shows a
 replacement covers every use of a due procedure, cite it and retire the redundant
 one. Lack of recent calls alone is inconclusive.
