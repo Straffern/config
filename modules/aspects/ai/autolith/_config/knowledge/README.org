@@ -4,6 +4,9 @@ Load tests.lisp in a fresh Autolith worker. For a local audit load evaluation.li
 
 The request catalog ranks names and documentation against the latest message before truncation. Full catalog queries keep name order. Test discovery by asking a fresh child to check the parent for conflicts without naming tools. Verify diagnosis.run in its channel and check the new observation's source.
 
+* Rule coverage
+
+Call (rule-audit base workspace) with a knowledge base and the checkout namestring. Count :proved rows for rules with current justifications. Check :missing for premise patterns without a match. Inspect joins and guards for :no-proof rows. Use :consumers to find contracts and diagnoses that reference the output predicate. A reference does not establish historical use. Compare :duplicate-of pairs before merging. The comparison preserves clause order and ignores variable names.
 * Repository policies
 
 Add a plist to *repository-policies* in routing.lisp. Set :root to the primary checkout directory relative to home, with a trailing slash. Matching uses the actual jj repository. Set :readers to approved procedure IDs and :prefix to a schema and rule namespace, for example ht. Omit either to skip that import. Matching readers rank higher on name hits.

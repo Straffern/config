@@ -69,6 +69,12 @@
 (load (merge-pathnames "evaluation.lisp" *load-truename*))
 (assert (null (repository-policy #p"/unrelated/")))
 
+(assert (null (rule-audit (make-instance 'knowledge-base :pathname #p"test.sexp") "/test/")))
+(let ((one '(:premises (("x" "?a")) :conclusion ("y" "?a")))
+      (two '(:premises (("x" "?b")) :conclusion ("y" "?b"))))
+  (assert (equal (rule-shape one) (rule-shape two)))
+  (assert (not (equal (rule-shape one) (rule-shape (list* :guards '((">" "?b" 0)) two))))))
+
 (let* ((base (make-instance 'knowledge-base :pathname #p"test.sexp"))
        (snapshot (list :base base :workspace "/test/"))
        (source "(lambda (&key) 42)"))

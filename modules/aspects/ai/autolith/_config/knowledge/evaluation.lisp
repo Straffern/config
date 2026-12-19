@@ -1,6 +1,7 @@
 (in-package #:autolith)
 
 (load (merge-pathnames "usage.lisp" *load-truename*))
+(load (merge-pathnames "audit.lisp" *load-truename*))
 
 (defun procedure-audit (directory workspace)
   "Count retained top-level tool completions and procedure churn. DIRECTORY contains facts.sexp and conversations/."
