@@ -117,3 +117,9 @@
 (assert (eq :empty (review-return (format nil "Values:~%"))))
 (assert (eq :value (review-return (format nil "Values:~%NIL"))))
 (assert (eq :unknown (review-return "Values: ... 100 characters omitted")))
+
+(let ((rows '(("alpha workspace v1" "verification") ("ht.verified workspace v1" nil)
+              ("ht.other workspace v1" "verification"))))
+  (assert (equal (focus-symbolic-rows rows "ht.verified verification" 2)
+                 (list (second rows) (first rows))))
+  (assert (equal (focus-symbolic-rows rows "unrelated" 1) (list (first rows)))))

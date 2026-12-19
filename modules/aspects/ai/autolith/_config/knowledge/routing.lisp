@@ -107,3 +107,37 @@
                 (*procedure-intent* (when (request-context-conversation request)
                                       (request-context-latest-user-text request))))
             (funcall original request)))))))
+
+(defvar *symbolic-intent* nil)
+
+(defun focus-symbolic-rows (rows text limit)
+  "Rank identifier hits above descriptions. Preserve source order on ties."
+  (let ((terms (procedure-terms text)))
+    (flet ((hits (s) (length (intersection terms (procedure-terms (or s "")) :test #'equal))))
+      (let ((ranked (stable-sort
+                     (loop for row in rows
+                           for id = (first (uiop:split-string (first row)))
+                           for local = (subseq id (1+ (or (position #\. id) -1)))
+                           for score = (+ (* 4 (hits local)) (min 3 (hits (second row)))
+                                          (if (search id text :test #'char-equal) 100 0))
+                           collect (cons score row)) #'> :key #'car)))
+        (mapcar #'cdr (subseq ranked 0 (min limit (length ranked))))))))
+
+(unless (sb-int:encapsulated-p 'symbolic-knowledge-catalog-context 'focus)
+  (sb-int:encapsulate 'symbolic-knowledge-catalog-context 'focus
+    (lambda (original request)
+      (let ((*symbolic-intent*
+              (when (and (request-context-conversation request)
+                         (not (request-context-compaction-p request)))
+                (or (request-context-latest-user-text request) ""))))
+        (funcall original request)))))
+
+(dolist (name '(knowledge-catalog--rule-rows knowledge-catalog--predicate-rows))
+  (unless (sb-int:encapsulated-p name 'focus)
+    (let ((limit (if (eq name 'knowledge-catalog--rule-rows) 12 20)))
+      (sb-int:encapsulate name 'focus
+        (lambda (original base workspace)
+          (let ((rows (funcall original base workspace)))
+            (if (and *symbolic-intent* (> (length rows) limit))
+                (focus-symbolic-rows rows *symbolic-intent* limit)
+                rows)))))))
