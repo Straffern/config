@@ -15,6 +15,7 @@ On the first active procedure request per process in a sibling checkout, import 
 
 Set :minimum-traces to the number of distinct evidence IDs required for new background procedures. Platform uses two. Review the uses separately because two traces can describe one incident. Manual definitions and revisions bypass this threshold.
 
+Set :rule-minimum-traces to filter new background rules. Platform requires two distinct evidence IDs. Each premise must match at least one current fact or deduction before the review. Check joins and guards separately. Define authoritative invariants manually if they must precede observations. Revisit deferred ideas from their original traces once observations exist.
 Use procedure-neighbors with a base, workspace and Dice threshold to shortlist pairs for source review. Similar documentation alone does not establish equivalence.
 
 * Diagnostics

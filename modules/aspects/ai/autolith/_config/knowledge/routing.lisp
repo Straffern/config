@@ -1,7 +1,7 @@
 (in-package #:autolith)
 
 (defparameter *repository-policies*
-  '((:root "platform/" :prefix "ht." :minimum-traces 2
+  '((:root "platform/" :prefix "ht." :minimum-traces 2 :rule-minimum-traces 2
      :readers ("platform-stack-status" "platform-pr-readiness" "platform-stack-restack-plan"
                "platform-stack-post-restack" "platform-worker-health" "platform-verification-plan"
                "platform-session-resume" "platform-blast-radius"))))

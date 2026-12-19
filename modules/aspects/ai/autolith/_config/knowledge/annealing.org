@@ -14,7 +14,9 @@ replacement covers every use of a due procedure, cite it and retire the redundan
 one. Lack of recent calls alone is inconclusive.
 Compare similar candidates against actual definitions and outcomes before recommending replacement. Usage counts span revisions. Investigate failures before treating them as evidence against a procedure.
 
-Use rules for repeatable deductions. Reuse visible schemas and include only
+For new rules, cite independent examples and name the decision the deduction changes.
+Identify the source of each input. Defer speculative rules until their inputs exist.
+Reuse visible schemas and include only
 missing predicates. Each argument needs a name and a type. Example of the
 JSON to encode as the rule source string (illustrative, not evidence):
 

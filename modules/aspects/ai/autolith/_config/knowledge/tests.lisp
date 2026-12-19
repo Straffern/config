@@ -88,6 +88,14 @@
     (assert (not (allow "new" source '("one" "two"))))
     (assert (allow "new" "new" '("one" "two")))))
 
+(let* ((snapshot (list :base (make-instance 'knowledge-base :pathname #p"test.sexp") :workspace "/test/"))
+       (policy '(:rule-minimum-traces 2))
+       (proposal '(:id "new" :kind :rule :action "define" :evidence ("one" "two")
+                   :rule (:premises #(#("missing" "?x")) :conclusion #("out" "?x"))))
+       (retain '(:id "old" :kind :rule :action "retain"))
+       (batch (list proposal retain)))
+  (assert (equal (list retain) (admit-review batch snapshot policy)))
+  (assert (equal batch (admit-review batch snapshot nil))))
 (load (merge-pathnames "probes.lisp" *load-truename*))
 (assert (null (ignore-errors
                 (repository-probe-payload (first *repository-probes*) "test." "owner/repo;exit"))))
