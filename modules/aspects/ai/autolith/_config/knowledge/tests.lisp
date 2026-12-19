@@ -112,4 +112,8 @@
        (records (list (list :provider-item :wire-json wire)
                       '(:tool-result :tool "procedure.run" :call-id "a" :status :ok :time 12))))
   (with-input-from-string (stream (format nil "~{~S~%~}" records))
-    (assert (equal (review-call-events stream) '((:call "a" "example") (:result "a" :ok 12))))))
+    (assert (equal (review-call-events stream) '((:call "a" "example") (:result "a" :ok 12 :unknown))))))
+
+(assert (eq :empty (review-return (format nil "Values:~%"))))
+(assert (eq :value (review-return (format nil "Values:~%NIL"))))
+(assert (eq :unknown (review-return "Values: ... 100 characters omitted")))

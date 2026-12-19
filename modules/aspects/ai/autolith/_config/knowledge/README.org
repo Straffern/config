@@ -24,4 +24,8 @@ Load probes.lisp. For each spec in *repository-probes*, call (repository-probe-p
 
 * Review evidence
 
-For each procedure due for review, compare direct calls in the checkout across revisions, last result date and up to two similar definitions. Inspect the sources before retiring anything. Only aggregate counts, dates and procedure names enter the review. The in-memory chunk cache uses file length and modification time. Restart after replacing transcripts with files of identical size and timestamp.
+For each procedure due for review, compare direct calls across revisions and inspect similar definitions. Count an explicit NIL as a value. A successful call with an empty return can start a job that later fails.
+
+Match retained detached jobs by conversation and parent call ID. Count jobs separately because one call can start several jobs. Missing terminal results count as unknown. Jobs without readable continuity records are absent.
+
+For complete captures, evaluate the repository's procedure-empty-success-returns rule in a temporary view. Only aggregate counts, dates and procedure names enter the review. Restart after replacing transcripts with files of identical size and timestamp.
