@@ -1,0 +1,113 @@
+# Tern (Stencil) multiplexing terminal, MIT since 1.0. Two aspects, like services.ai-gateway:
+# - client: the GUI with tmux/Rex-style keys.
+# - remote: `tern remote serve --user`, the daemon other machines attach to. Clients log in with the
+#   user's SSH keys and reach it over UDP 8376 (tailnet only on NixOS hosts), else through Stencil's relay.
+#   Standalone homes have no system Tailscale or firewall config, so they are reached by endpoint id
+#   through the relay and need one `sudo loginctl enable-linger $USER`.
+{den, ...}: let
+  # tmux/Rex navigation: C-Space prefix, sub-tables p(ane) w(indow) r(esize) m(ove) s(ession).
+  # A sequence ending in a focus or resize key repeats on that key alone for half a second,
+  # like the sticky tmux resize table.
+  dirs = {
+    h = "left";
+    j = "down";
+    k = "up";
+    l = "right";
+  };
+  perDir = f: builtins.listToAttrs (builtins.concatLists (builtins.attrValues (builtins.mapAttrs f dirs)));
+  digits = map toString [1 2 3 4 5 6 7 8 9];
+  p = "ctrl+space>";
+  keybinds =
+    perDir (key: dir: [
+      {
+        name = "ctrl+alt+${key}";
+        value = "focus_pane:${dir}";
+      }
+      {
+        name = "${p}p>${key}";
+        value = "focus_pane:${dir}";
+      }
+      {
+        name = "${p}r>${key}";
+        value = "resize_split:${dir}";
+      }
+      {
+        name = "${p}m>${key}";
+        value = "move_pane:${dir}";
+      }
+    ])
+    // builtins.listToAttrs (map (n: {
+        name = "${p}w>${n}";
+        value = "goto_tab:${n}";
+      })
+      digits)
+    // {
+      "${p}:" = "palette";
+      "${p}p>v" = "split_right";
+      "${p}p>s" = "split_down";
+      "${p}p>x" = "close_pane";
+      "${p}p>z" = "zoom";
+      "${p}p>o" = "next_pane";
+      "${p}w>c" = "new_tab";
+      "${p}w>r" = "rename_tab";
+      "${p}w>x" = "close_tab";
+      "${p}w>h" = "previous_tab";
+      "${p}w>l" = "next_tab";
+      "${p}w>w" = "mission_control";
+      "${p}r>=" = "equalize";
+      "${p}s>s" = "switch_session";
+      "${p}s>r" = "rename_session";
+    };
+in {
+  den.aspects.services.tern.client = {
+    homeManager = {
+      config,
+      lib,
+      pkgs,
+      ...
+    }: let
+      # Tern rewrites settings.json with its UI state, so activation deep-merges these keys into it,
+      # keeping keybinds recorded in the UI. The store binary cannot update itself.
+      settings = {
+        auto_update = false;
+        inherit keybinds;
+      };
+    in {
+      home.packages = [(pkgs.callPackage ./_package {})];
+      home.activation.ternSettings = lib.hm.dag.entryAfter ["writeBoundary"] ''
+        f=${config.xdg.configHome}/tern/settings.json
+        run mkdir -p "$(dirname "$f")"
+        [ -s "$f" ] || run sh -c "echo '{}' > $f"
+        new=$(${lib.getExe pkgs.jq} --argjson m ${lib.escapeShellArg (builtins.toJSON settings)} '. * $m' "$f")
+        run sh -c 'printf "%s\n" "$1" > "$2"' _ "$new" "$f"
+      '';
+    };
+  };
+
+  den.aspects.services.tern.remote = {user, ...}: {
+    includes = [den.aspects.services.tailscale];
+    nixos = {
+      networking.firewall.interfaces.tailscale0.allowedUDPPorts = [8376];
+      users.users.${user.userName}.linger = true;
+    };
+    homeManager = {
+      lib,
+      pkgs,
+      osConfig ? null,
+      ...
+    }: {
+      systemd.user.services.tern-remote = {
+        Unit.Description = "Tern remote serve";
+        Service = {
+          # NixOS keeps declared keys in /etc/ssh/authorized_keys.d; standalone homes use Tern's default ~/.ssh/authorized_keys.
+          ExecStart =
+            "${lib.getExe (pkgs.callPackage ./_package {})} remote serve --user"
+            + lib.optionalString (osConfig != null) " --authorized-keys /etc/ssh/authorized_keys.d/${user.userName}";
+          Restart = "on-failure";
+          RestartSec = 5;
+        };
+        Install.WantedBy = ["default.target"];
+      };
+    };
+  };
+}

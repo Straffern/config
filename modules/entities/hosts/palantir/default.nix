@@ -31,8 +31,8 @@ in {
   den.aspects.palantir = {
     includes = [
       den.aspects.profiles.server
-      den.aspects.services.tern-remote
       den.aspects.services.rex
+      den.aspects.services.tern.remote
       # Adding or removing a gateway needs a Palantir deploy, consumer rebuilds, and one-time provider sign-ins.
       den.aspects.services.ai-gateway.cliproxy
       den.aspects.services.romm

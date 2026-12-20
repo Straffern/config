@@ -31,6 +31,7 @@ in {
       den.aspects.development.mutable-source
       den.aspects.cli.neovim
       den.aspects.services.rex
+      den.aspects.services.tern.remote
       den.aspects.services.ai-gateway.client
     ];
 

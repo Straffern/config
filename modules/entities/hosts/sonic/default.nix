@@ -66,6 +66,8 @@
       den.aspects.desktop.hyprland
       den.aspects.services.tailscale
       den.aspects.services.rex
+      den.aspects.services.tern.client
+      den.aspects.services.tern.remote
       den.aspects.network.wireguard
       den.aspects.virtualization.kvm
       den.aspects.hardware.hidraw
@@ -101,12 +103,6 @@
     };
 
     nixos = {pkgs, ...}: {
-      # Mutable Tern in ~/.local/share/tern (self-updates; Nix module cli.tern unused):
-      # libs it dlopens via nix-ld, gdbus for theme detection, glib-networking
-      # (GIO_EXTRA_MODULES) for TLS in its WebKit web panes.
-      programs.nix-ld.libraries = with pkgs; [libGL libxkbcommon linux-pam vulkan-loader wayland webkitgtk_4_1];
-      services.gnome.glib-networking.enable = true;
-      environment.systemPackages = [pkgs.glib];
       # Official AppImages (T3 Code desktop) self-update and register t3code:// to run themselves.
       programs.appimage = {
         enable = true;
