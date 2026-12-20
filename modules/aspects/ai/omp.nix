@@ -49,7 +49,15 @@
                 api = "openai-completions";
                 apiKey = "!cat ${p.apiKeyFile}";
               })
-              providers;
+              providers
+              # CLIProxyAPI also speaks Anthropic Messages, which keeps Claude's prompt caching and thinking.
+              // lib.optionalAttrs (providers ? cliproxy && providers.cliproxy.apis.anthropic != null) {
+                cliproxy-claude = {
+                  baseUrl = providers.cliproxy.apis.anthropic;
+                  api = "anthropic-messages";
+                  apiKey = "!cat ${providers.cliproxy.apiKeyFile}";
+                };
+              };
           };
         })
       ];
