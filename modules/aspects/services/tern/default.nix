@@ -91,27 +91,43 @@ in {
       users.users.${user.userName}.linger = true;
     };
     homeManager = {
+      config,
       lib,
       pkgs,
-      osConfig ? null,
       ...
     }: let
       tern = pkgs.callPackage ./_package {};
     in {
       # `tern remote pair|host-key|doctor --host` run on this machine.
       home.packages = [tern];
+      # Tern logs clients in with ~/.ssh/authorized_keys and appends paired phones' keys to it, so it
+      # stays writable: activation only adds the declared keys that are missing.
+      home.activation.ternAuthorizedKeys = lib.hm.dag.entryAfter ["writeBoundary"] ''
+        f=${config.home.homeDirectory}/.ssh/authorized_keys
+        run install -d -m 700 "$(dirname "$f")"
+        run touch "$f"
+        run chmod 600 "$f"
+        for k in ${lib.escapeShellArgs user.sshKeys}; do
+          grep -qxF "$k" "$f" || run sh -c 'printf "%s\n" "$1" >> "$2"' _ "$k" "$f"
+        done
+      '';
       systemd.user.services.tern-remote = {
         Unit.Description = "Tern remote serve";
         Service = {
-          # NixOS keeps declared keys in /etc/ssh/authorized_keys.d; standalone homes use Tern's default ~/.ssh/authorized_keys.
-          ExecStart =
-            "${lib.getExe tern} remote serve --user"
-            + lib.optionalString (osConfig != null) " --authorized-keys /etc/ssh/authorized_keys.d/${user.userName}";
+          ExecStart = "${lib.getExe tern} remote serve --user";
           Restart = "on-failure";
           RestartSec = 5;
         };
         Install.WantedBy = ["default.target"];
       };
+    };
+  };
+
+  den.schema.user = {lib, ...}: {
+    options.sshKeys = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [];
+      description = "Public SSH keys that log in as this user, over SSH and Tern.";
     };
   };
 }
