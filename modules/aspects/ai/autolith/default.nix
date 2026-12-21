@@ -1,11 +1,10 @@
 {den, ...}: {
-  # Config is mutable; the binary comes from llm-agents, pinned with the rest of the harnesses.
+  # Config is mutable; the binary is installed and self-updated with `nix profile` from the autolith repo.
   den.aspects.ai.autolith = {
     includes = [den.aspects.development.mutable-source den.aspects.security.sops];
 
     homeManager = {
       config,
-      inputs',
       lib,
       pkgs,
       ...
@@ -15,12 +14,6 @@
         AUTOLITH_SITE_CONFIG_ROOT = siteDir;
         AUTOLITH_WEB_SEARCH = "disabled";
       };
-      autolithPkg = (import ../_wrap.nix) {inherit pkgs;} {
-        name = "autolith";
-        pkg = inputs'.llm-agents.packages.autolith;
-        inherit env;
-      };
-      autolith = "${inputs'.llm-agents.packages.autolith}/bin/autolith";
       providers = lib.filterAttrs (_: p: p.apis.openai-chat != null) config.dotfiles.ai.providers;
       ordinaryProviders = lib.filterAttrs (id: _: id != "cliproxy") providers;
       registration = id: p: ''
@@ -41,7 +34,6 @@
         ])
         (builtins.readFile ./_config/cliproxy.lisp);
     in {
-      home.packages = [autolithPkg];
       home.sessionVariables = env;
       sops.secrets.octen_api_key.sopsFile = ../../../../secrets/shared/octen.yaml;
       # Octen's tools only read the web. :approval :allow lets child agents, which cannot prompt
@@ -81,7 +73,10 @@
           Service = {
             Type = "oneshot";
             RemainAfterExit = true;
-            ExecStart = "${autolith} auth ${id}";
+            # Use the self-updating autolith from `nix profile`: ~/.nix-profile, or ~/.local/state/nix/profile
+            # with use-xdg-base-directories.
+            Environment = "PATH=${config.home.homeDirectory}/.nix-profile/bin:${config.home.homeDirectory}/.local/state/nix/profile/bin";
+            ExecStart = "${pkgs.runtimeShell} -c 'exec autolith auth ${id}'";
             StandardInput = "file:${p.apiKeyFile}";
           };
           Install.WantedBy = ["default.target"];
