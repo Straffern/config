@@ -95,13 +95,17 @@ in {
       pkgs,
       osConfig ? null,
       ...
-    }: {
+    }: let
+      tern = pkgs.callPackage ./_package {};
+    in {
+      # `tern remote pair|host-key|doctor --host` run on this machine.
+      home.packages = [tern];
       systemd.user.services.tern-remote = {
         Unit.Description = "Tern remote serve";
         Service = {
           # NixOS keeps declared keys in /etc/ssh/authorized_keys.d; standalone homes use Tern's default ~/.ssh/authorized_keys.
           ExecStart =
-            "${lib.getExe (pkgs.callPackage ./_package {})} remote serve --user"
+            "${lib.getExe tern} remote serve --user"
             + lib.optionalString (osConfig != null) " --authorized-keys /etc/ssh/authorized_keys.d/${user.userName}";
           Restart = "on-failure";
           RestartSec = 5;
