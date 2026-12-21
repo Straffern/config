@@ -44,10 +44,12 @@
         (lib.mkIf (providers != {}) {
           home.file.".config/omp/agent/models.yml".source = (pkgs.formats.yaml {}).generate "omp-models.yml" {
             providers =
+              # Custom providers list no models without a `models` list or discovery.
               lib.mapAttrs (_: p: {
                 baseUrl = p.apis.openai-chat;
                 api = "openai-completions";
                 apiKey = "!cat ${p.apiKeyFile}";
+                discovery.type = "openai-models-list";
               })
               providers
               # CLIProxyAPI also speaks Anthropic Messages, which keeps Claude's prompt caching and thinking.
@@ -56,6 +58,7 @@
                   baseUrl = providers.cliproxy.apis.anthropic;
                   api = "anthropic-messages";
                   apiKey = "!cat ${providers.cliproxy.apiKeyFile}";
+                  discovery.type = "openai-models-list";
                 };
               };
           };
