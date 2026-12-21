@@ -1,10 +1,12 @@
 {den, ...}: {
-  # Config is mutable; the binary is installed and self-updated with `nix profile` from the autolith repo.
+  # Config is mutable; the binary comes from llm-agents. `nix profile install` a newer upstream
+  # autolith to override it while llm-agents lags.
   den.aspects.ai.autolith = {
     includes = [den.aspects.development.mutable-source den.aspects.security.sops];
 
     homeManager = {
       config,
+      inputs',
       lib,
       pkgs,
       ...
@@ -14,6 +16,22 @@
         AUTOLITH_SITE_CONFIG_ROOT = siteDir;
         AUTOLITH_WEB_SEARCH = "disabled";
       };
+      autolithPkg = (import ../_wrap.nix) {inherit pkgs;} {
+        name = "autolith";
+        pkg = inputs'.llm-agents.packages.autolith;
+        inherit env;
+      };
+      # Run the newest autolith: the configured one, or a `nix profile install` override
+      # (~/.nix-profile, or ~/.local/state/nix/profile with use-xdg-base-directories).
+      authScript = pkgs.writeShellScript "autolith-auth" ''
+        export PATH=${lib.makeBinPath [pkgs.coreutils]}
+        newest=$(for c in ${autolithPkg}/bin/autolith "$HOME"/.nix-profile/bin/autolith "$HOME"/.local/state/nix/profile/bin/autolith; do
+          [ -x "$c" ] || continue
+          v=$("$c" --version 2>/dev/null | tail -n1)
+          echo "''${v##* } $c"
+        done | sort -V | tail -n1 | cut -d' ' -f2-)
+        exec "$newest" auth "$1"
+      '';
       providers = lib.filterAttrs (_: p: p.apis.openai-chat != null) config.dotfiles.ai.providers;
       ordinaryProviders = lib.filterAttrs (id: _: id != "cliproxy") providers;
       registration = id: p: ''
@@ -34,6 +52,7 @@
         ])
         (builtins.readFile ./_config/cliproxy.lisp);
     in {
+      home.packages = [autolithPkg];
       home.sessionVariables = env;
       sops.secrets.octen_api_key.sopsFile = ../../../../secrets/shared/octen.yaml;
       # Octen's tools only read the web. :approval :allow lets child agents, which cannot prompt
@@ -73,10 +92,7 @@
           Service = {
             Type = "oneshot";
             RemainAfterExit = true;
-            # Use the self-updating autolith from `nix profile`: ~/.nix-profile, or ~/.local/state/nix/profile
-            # with use-xdg-base-directories.
-            Environment = "PATH=${config.home.homeDirectory}/.nix-profile/bin:${config.home.homeDirectory}/.local/state/nix/profile/bin";
-            ExecStart = "${pkgs.runtimeShell} -c 'exec autolith auth ${id}'";
+            ExecStart = "${authScript} ${id}";
             StandardInput = "file:${p.apiKeyFile}";
           };
           Install.WantedBy = ["default.target"];
