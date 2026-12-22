@@ -41,6 +41,16 @@
         (writable "omp-config" {
           ".config/omp/agent/config.yml" = ./_data/omp-config.yml;
         })
+        {
+          # The copied config.yml keeps omp's runtime edits; modelRoles follow the repo on every switch.
+          # A symlinked (mutable) config.yml already is the repo copy.
+          home.activation.ompModelRoles = lib.hm.dag.entryAfter ["writeBoundary" "omp-config"] ''
+            f=${config.xdg.configHome}/omp/agent/config.yml
+            if [ -f "$f" ] && [ ! -L "$f" ]; then
+              run ${lib.getExe pkgs.yq-go} -i '.modelRoles = load("${./_data/omp-config.yml}").modelRoles' "$f"
+            fi
+          '';
+        }
         (lib.mkIf (providers != {}) {
           home.file.".config/omp/agent/models.yml".source = (pkgs.formats.yaml {}).generate "omp-models.yml" {
             providers =
