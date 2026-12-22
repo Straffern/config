@@ -50,12 +50,15 @@ in {
         den.aspects.profiles.development-core
         den.aspects.cli.ssh-forwarded-agent
         den.aspects.ai.agy
+        den.aspects.services.ai-gateway.client
       ];
       homeManager = {
         config,
         lib,
         ...
       }: {
+        # The gateway listens on this host's loopback already: no tunnel.
+        services.loopback-tunnel.enable = lib.mkForce false;
         programs.zsh.sessionVariables.PATH = "$HOME/.local/bin:${config.xdg.cacheHome}/.bun/bin:$HOME/.npm-global/bin:$PATH";
         # Palantir's own GitHub key: ~/.ssh/github is generated here, passphrase-free and never leaves
         # the host, so T3 and other agents reach GitHub and sign while Alex is disconnected. Git

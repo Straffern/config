@@ -110,7 +110,8 @@
     lib.concatMap (e: [
       {
         regex = "^secrets/${e.dir}/gateway\\.ya?ml$";
-        recipients = merge (e.recipients ++ admins ++ readersOf "recipients" "services.ai-gateway server" den.aspects.services.ai-gateway.server);
+        # Readers: a gateway host's own user is a client too and decrypts with its home-manager key.
+        recipients = merge (e.readers ++ admins ++ readersOf "recipients" "services.ai-gateway server" den.aspects.services.ai-gateway.server);
       }
       {
         regex = "^secrets/${e.dir}/[^/]+\\.ya?ml$";
