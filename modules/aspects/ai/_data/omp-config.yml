@@ -1,11 +1,11 @@
 modelRoles:
-  slow: cliproxy-claude/claude-opus-5-6:high
+  slow: cliproxy-claude/claude-opus-5-6
   smol: cliproxy/opencode-go/deepseek-v4.1-flash
   commit: openai-codex/gpt-6-luna:off
-  plan: cliproxy-claude/claude-opus-5-6:xhigh
-  task: cliproxy-claude/claude-sonnet-5-6:medium
+  plan: cliproxy-claude/claude-opus-5-6
+  task: cliproxy-claude/claude-sonnet-5-6
   advisor: openai-codex/gpt-6.2-astra:medium
-  default: cliproxy-claude/claude-opus-5-6:low
+  default: cliproxy-claude/claude-opus-5-6
   tiny: openai-codex/gpt-6-luna:off
   vision: openai-codex/gpt-5.6-sol:medium
   web: web/exa
