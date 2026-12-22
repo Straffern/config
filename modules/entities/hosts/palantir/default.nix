@@ -44,6 +44,8 @@ in {
       den.aspects.platform.boot-grub
       den.aspects.services.robomp-funnel
     ];
+    # The gateway listens on this host's loopback already: its users reach it without a tunnel.
+    excludes = [den.aspects.services.ai-gateway.client-tunnel];
 
     provides.alex = {
       includes = [
@@ -57,8 +59,6 @@ in {
         lib,
         ...
       }: {
-        # The gateway listens on this host's loopback already: no tunnel.
-        services.loopback-tunnel.enable = lib.mkForce false;
         programs.zsh.sessionVariables.PATH = "$HOME/.local/bin:${config.xdg.cacheHome}/.bun/bin:$HOME/.npm-global/bin:$PATH";
         # Palantir's own GitHub key: ~/.ssh/github is generated here, passphrase-free and never leaves
         # the host, so T3 and other agents reach GitHub and sign while Alex is disconnected. Git

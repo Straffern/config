@@ -4,11 +4,12 @@
   lib,
   ...
 }: {
-  # A client: every gateway in the fleet becomes a provider named by its id, reached over the loopback tunnel
-  # with this client's own key, which the gateway hosts accept.
+  # A client: every gateway in the fleet becomes a provider named by its id, reached on this host's loopback
+  # with this client's own key, which the gateway hosts accept. client-tunnel forwards those ports from the
+  # gateway host; a client on the gateway host itself excludes it.
   den.aspects.services.ai-gateway.client = {
     includes = [
-      den.aspects.services.loopback-tunnel
+      den.aspects.services.ai-gateway.client-tunnel
       den.aspects.services.ai-gateway.client-id-user
       den.aspects.services.ai-gateway.client-id-home
     ];
@@ -24,10 +25,6 @@
       dir = assert lib.assertMsg (builtins.length dirs == 1) "AI gateway client has several secrets dirs: ${lib.concatStringsSep ", " dirs}";
         lib.head dirs;
     in {
-      services.loopback-tunnel = {
-        enable = true;
-        ports = map (g: g.port) gateway;
-      };
       sops.secrets.gateway_client = {
         sopsFile = inputs.self + "/secrets/${dir}/gateway.yaml";
         key = "api_key";
@@ -38,6 +35,16 @@
           apis = lib.mapAttrs (_: path: "http://127.0.0.1:${toString g.port}${path}") g.flavours;
         })
       gateway);
+    };
+  };
+
+  den.aspects.services.ai-gateway.client-tunnel = {
+    includes = [den.aspects.services.loopback-tunnel];
+    homeManager = {gateway, ...}: {
+      services.loopback-tunnel = {
+        enable = true;
+        ports = map (g: g.port) gateway;
+      };
     };
   };
 
