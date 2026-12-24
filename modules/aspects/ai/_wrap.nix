@@ -16,7 +16,8 @@ pkgs.symlinkJoin {
   nativeBuildInputs = [pkgs.makeWrapper];
   postBuild = ''
     ${pkgs.lib.concatMapStrings (s: ''
-        grep -qaF -- ${pkgs.lib.escapeShellArg s} ${pkg}/bin/${name} || {
+        # Upstream may itself be a makeWrapper script; its real binary is then .<name>-wrapped.
+        grep -qsaF -- ${pkgs.lib.escapeShellArg s} ${pkg}/bin/${name} ${pkg}/bin/.${name}-wrapped || {
           echo "${name}: upstream binary no longer contains '${s}', which the XDG wrapper depends on" >&2
           exit 1
         }
