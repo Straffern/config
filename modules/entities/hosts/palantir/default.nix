@@ -52,6 +52,7 @@ in {
         den.aspects.profiles.development-core
         den.aspects.cli.ssh-forwarded-agent
         den.aspects.ai.agy
+        den.aspects.ai.goose
         den.aspects.services.ai-gateway.client
       ];
       homeManager = {
