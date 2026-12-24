@@ -17,14 +17,14 @@
       pkgs,
       ...
     }: let
-      writable = import ./_writable.nix {inherit config lib;};
+      roles = pkgs.writeText "omp-roles.json" (builtins.toJSON (removeAttrs config.dotfiles.ai.roles ["codex"]));
       # omp speaks OpenAI Chat Completions to custom providers.
       providers = lib.filterAttrs (_: p: p.apis.openai-chat != null) config.dotfiles.ai.providers;
     in
       lib.mkMerge [
         {
           home.packages = [(import ./_packages.nix {inherit inputs' pkgs;}).omp];
-          dotfiles.ai.ruleDirs = [".config/omp/agent/rules"];
+          dotfiles.ai.pstackFiles.".config/omp/agent/rules/pstack-models.md" = "roles";
 
           # omp uses its XDG data, state and cache dirs only when they already exist.
           home.activation.ompDirs = lib.hm.dag.entryAfter ["writeBoundary"] ''
@@ -38,17 +38,13 @@
 
           xdg.configFile."omp/agent/extensions/role-routing.ts".source = "${inputs.omp-role-routing}/extensions/role-routing.ts";
         }
-        (writable "omp-config" {
-          ".config/omp/agent/config.yml" = ./_data/omp-config.yml;
-        })
         {
-          # The copied config.yml keeps omp's runtime edits; modelRoles follow the repo on every switch.
-          # A symlinked (mutable) config.yml already is the repo copy.
-          home.activation.ompModelRoles = lib.hm.dag.entryAfter ["writeBoundary" "omp-config"] ''
+          # config.yml is a copy so omp's runtime edits (e.g. /model) survive; modelRoles follow
+          # dotfiles.ai.roles on every switch. After linkGeneration, which drops an old mutable-mode link.
+          home.activation.ompConfig = lib.hm.dag.entryAfter ["linkGeneration"] ''
             f=${config.xdg.configHome}/omp/agent/config.yml
-            if [ -f "$f" ] && [ ! -L "$f" ]; then
-              run ${lib.getExe pkgs.yq-go} -i '.modelRoles = load("${./_data/omp-config.yml}").modelRoles' "$f"
-            fi
+            [ -e "$f" ] || run install -D -m 0644 ${./_data/omp-config.yml} "$f"
+            run ${lib.getExe pkgs.yq-go} -i '.modelRoles = load("${roles}")' "$f"
           '';
         }
         (lib.mkIf (providers != {}) {

@@ -64,11 +64,11 @@
           (:version 1 :servers ((:name "octen" :approval :allow :transport (:type :http :url "https://mcp.octen.ai/mcp?octenApiKey=${config.sops.placeholder.octen_api_key}"))))
         '';
       };
+      dotfiles.ai.pstackFiles.".config/autolith/pstack-models.md" = "models";
       xdg.configFile = {
         "autolith/init.lisp".source = config.lib.mutableSources.source ./_config/init.lisp;
         "autolith/knowledge".source = config.lib.mutableSources.source ./_config/knowledge;
         "autolith/tui.lisp".source = config.lib.mutableSources.source ./_config/tui.lisp;
-        "autolith/pstack-models.md".source = config.lib.mutableSources.source ./_config/pstack-models.md;
         "autolith/pstack.lisp".source = config.lib.mutableSources.source ./_config/pstack.lisp;
         # cl-skills rejects skill files that resolve outside their root, so link the root itself.
         "autolith/site/skills".source = config.lib.mutableSources.source ./_config/skills;
