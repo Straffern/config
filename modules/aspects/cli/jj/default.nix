@@ -262,12 +262,12 @@ in {
           options.dotfiles.ai.models = {
             jjAsk = lib.mkOption {
               type = lib.types.str;
-              default = "openai-codex/gpt-6.1-sol:low";
+              default = config.dotfiles.ai.roles.tiny;
               description = "pi model used by the `jj?` zsh command.";
             };
             jjRevset = lib.mkOption {
               type = lib.types.str;
-              default = "openai-codex/gpt-6.1-sol:low";
+              default = config.dotfiles.ai.roles.tiny;
               description = "pi model used by jj-revset-ai (jjui AI revsets).";
             };
           };

@@ -80,7 +80,7 @@ in {
   }: {
     options.dotfiles.ai.models.shell = lib.mkOption {
       type = lib.types.str;
-      default = "openai-codex/gpt-6.1-sol:low";
+      default = config.dotfiles.ai.roles.tiny;
       description = "pi model used by the `ai` zsh command.";
     };
     config.programs.zsh.initContent = ''

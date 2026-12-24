@@ -101,10 +101,10 @@ in {
             auth-dir: "${stateDir}/.cli-proxy-api"
             # Hide unused OAuth models from /v1/models; '*' matches any substring.
             excluded-models: ${builtins.toJSON {
-              codex = ["codex-auto-review" "gpt-image-*" "gpt-6-sol" "gpt-6-astra" "gpt-6-chat-thinking" "gpt-6.1-*" "gpt-5.6-luna" "gpt-5.6-terra" "gpt-6.2-astra"];
-              agy = ["*claude-*" "*default" "*gemini-4-carbon*" "*gemini-4-hydrogen*" "*gemini-pro-orchestrator*" "*gemini-3.8-flash*" "*-low" "*-medium" "*-high" "*-xhigh"];
-              claude = ["claude-3-*" "claude-*-4-*" "claude-fable-5" "claude-fable-5-1" "claude-opus-5" "claude-sonnet-5" "claude-sonnet-5-5"];
-            }}
+            codex = ["codex-auto-review" "gpt-image-*" "gpt-6-sol" "gpt-6-astra" "gpt-6-chat-thinking" "gpt-6.1-*" "gpt-5.6-luna" "gpt-5.6-terra" "gpt-6.2-astra"];
+            agy = ["*claude-*" "*default" "*gemini-4-carbon*" "*gemini-4-hydrogen*" "*gemini-pro-orchestrator*" "*gemini-3.8-flash*" "*-low" "*-medium" "*-high" "*-xhigh"];
+            claude = ["claude-3-*" "claude-*-4-*" "claude-fable-5" "claude-fable-5-1" "claude-opus-5" "claude-sonnet-5" "claude-sonnet-5-5"];
+          }}
           routing:
             strategy: "round-robin"
             force-model-prefix: true
