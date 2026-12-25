@@ -8,6 +8,18 @@
 
 (setf (config :prompt-cache-ttl) :1h)
 
+;; Autolith 0.79.1 validates model changes against the outgoing provider.
+;; Use the model command's paired validation for adjustable model settings.
+(sb-int:unencapsulate 'application-apply-setting 'model-provider-switch)
+(sb-int:encapsulate
+ 'application-apply-setting 'model-provider-switch
+ (lambda (next application name value)
+   (if (and (eq name :model) (stringp value)
+            (application--setting-adjustable-p
+             (configuration-setting (application-configuration application) :model)))
+       (progn (application-set-model application value) nil)
+       (funcall next application name value))))
+
 (handler-case
     (load (or (probe-file (merge-pathnames "knowledge/init.lisp" *load-truename*))
               (uiop:xdg-config-home "autolith/knowledge/init.lisp")))
