@@ -1,14 +1,12 @@
 {den, ...}: {
-  flake-file.inputs.devenv.url = "github:cachix/devenv";
   den.aspects.cli.devenv.homeManager = {
     config,
-    inputs',
     lib,
     host,
     pkgs,
     ...
   }: let
-    devenv = inputs'.devenv.packages.devenv;
+    inherit (pkgs) devenv;
     zshHook = pkgs.runCommand "devenv-zsh-hook" {} ''
       ${lib.getExe devenv} hook zsh > "$out"
     '';
