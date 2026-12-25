@@ -1284,6 +1284,26 @@
         "type": "github"
       }
     },
+    "nixperf": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798212051,
+        "narHash": "sha256-EyqByOsc9y1VSdyECkjYYba918GTCWx/k6B5yDoQ31o=",
+        "owner": "ryantm",
+        "repo": "nixperf",
+        "rev": "34ac41d97644eb0d5d8252d71b66130e28c701a6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ryantm",
+        "repo": "nixperf",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1794872590,
@@ -1699,6 +1719,7 @@
         "nixos-anywhere": "nixos-anywhere",
         "nixos-facter-modules": "nixos-facter-modules",
         "nixos-hardware": "nixos-hardware",
+        "nixperf": "nixperf",
         "nixpkgs": "nixpkgs_8",
         "nixpkgs-lib": "nixpkgs-lib_3",
         "noctalia": "noctalia",

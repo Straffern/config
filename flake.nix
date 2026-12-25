@@ -89,6 +89,10 @@
     };
     nixos-facter-modules.url = "github:numtide/nixos-facter-modules";
     nixos-hardware.url = "github:nixos/nixos-hardware";
+    nixperf = {
+      url = "github:ryantm/nixperf";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     nixpkgs-lib.url = "github:nix-community/nixpkgs.lib";
     noctalia.url = "github:noctalia-dev/noctalia/cachix";

@@ -14,6 +14,7 @@
           inputs.nixos-anywhere.packages.${system}.nixos-anywhere
           inputs.deploy-rs.packages.${system}.default
           pkgs.nixd
+          inputs.nixperf.packages.${system}.default
           pkgs.statix
           pkgs.deadnix
           pkgs.alejandra

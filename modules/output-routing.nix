@@ -11,6 +11,7 @@
     den.aspects.tooling.dev-shell
     den.aspects.tooling.vm-smoke
     den.aspects.tooling.treefmt
+    den.aspects.tooling.nixperf
     den.aspects.tooling.client-key-onboard
     den.aspects.tooling.sops-config
   ];
