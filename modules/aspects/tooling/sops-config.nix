@@ -65,7 +65,7 @@
 
   # Homes: sopsDir is the host part of the name (alex@gronkilous -> gronkilous).
   homeEntities =
-    lib.mapAttrsToList (_: h: {
+    map (h: {
       dir = h.sopsDir;
       scope = h;
       recipients = lib.optional (h.sopsRecipient != null) {
@@ -77,7 +77,7 @@
         reason = "${h.sopsDir} entity";
       };
     })
-    den.homes.x86_64-linux;
+    (builtins.attrValues den.homes.x86_64-linux);
 
   # Entities without any key have nothing to encrypt to and are skipped.
   entities = lib.filter (e: e.recipients != []) (hostEntities ++ homeEntities);
@@ -214,7 +214,7 @@
   # An ssh-ed25519 recipient needs sshKeyFile (sshKeyPaths only converts it to age1, which cannot decrypt it).
   # An age1 recipient needs an identity: sshKeyPaths or keyFile.
   keyProblems = lib.concatMap (t: let
-    isSsh = lib.hasPrefix "ssh-ed25519 " t.key;
+    isSsh = builtins.substring 0 12 t.key == "ssh-ed25519 ";
     ok =
       if isSsh
       then t.age.sshKeyFile != null
@@ -246,7 +246,7 @@ in {
   };
   den.schema.home = {name, ...}: {
     options.sopsRecipient = recipientOption;
-    options.sopsDir = dirOption (lib.last (lib.splitString "@" name));
+    options.sopsDir = dirOption (builtins.elemAt (builtins.match "(.*@)?([^@]*)" name) 1);
   };
 
   den.aspects.tooling.sops-config = {

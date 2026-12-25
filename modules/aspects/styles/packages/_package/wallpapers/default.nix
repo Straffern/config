@@ -3,17 +3,13 @@
   stdenvNoCC,
 }: let
   images = builtins.attrNames (builtins.readDir ./wallpapers);
-  names = map (image: lib.removeSuffix ".${lib.last (lib.splitString "." image)}" image) images;
-  wallpapers = lib.genAttrs names (
-    name: let
-      image =
-        lib.findFirst
-        (candidate: lib.removeSuffix ".${lib.last (lib.splitString "." candidate)}" candidate == name)
-        null
-        images;
-    in
-      ./. + "/wallpapers/${image}"
-  );
+  stem = image: builtins.head (builtins.match "(.*)\\.[^.]*" image);
+  names = map stem images;
+  wallpapers = builtins.listToAttrs (map (image: {
+      name = stem image;
+      value = ./. + "/wallpapers/${image}";
+    })
+    images);
 in
   stdenvNoCC.mkDerivation {
     pname = "wallpapers";

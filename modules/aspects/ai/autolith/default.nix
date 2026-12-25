@@ -33,7 +33,7 @@
         exec "$newest" auth "$1"
       '';
       providers = lib.filterAttrs (_: p: p.apis.openai-chat != null) config.dotfiles.ai.providers;
-      ordinaryProviders = lib.filterAttrs (id: _: id != "cliproxy") providers;
+      ordinaryProviders = builtins.removeAttrs providers ["cliproxy"];
       registration = id: p: ''
         (register-openai-compatible-provider
          :name ${builtins.toJSON id}

@@ -325,7 +325,7 @@ in {
         dotfiles.vmSmoke.descriptors = vmSmoke;
         assertions = [
           {
-            assertion = builtins.length names == builtins.length (lib.unique names);
+            assertion = builtins.length (builtins.attrNames (builtins.groupBy (n: n) names)) == builtins.length names;
             message = "VM smoke-test descriptor names must be unique: ${lib.concatStringsSep ", " names}";
           }
           {

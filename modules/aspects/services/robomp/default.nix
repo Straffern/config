@@ -151,7 +151,7 @@
             --header "Accept: application/vnd.github+json" \
             --header "X-GitHub-Api-Version: 2022-11-28" \
             --data ${lib.escapeShellArg (builtins.toJSON {
-          repositories = map (repo: lib.last (lib.splitString "/" repo)) cfg.repositories;
+          repositories = map baseNameOf cfg.repositories;
           permissions = {
             contents = "write";
             issues = "write";
@@ -305,17 +305,15 @@
             message = "services.robomp.settings keys must be uppercase ROBOMP_* environment variable names.";
           }
           {
-            assertion = lib.all (name: !(lib.elem name reservedSettingKeys)) (builtins.attrNames cfg.settings);
+            assertion = lib.all (key: !(cfg.settings ? ${key})) reservedSettingKeys;
             message = "services.robomp.settings cannot override secret or module-managed core environment keys.";
           }
           {
-            assertion = lib.all (
-              value: !builtins.isString value || (!lib.hasInfix "\n" value && !lib.hasInfix "\r" value)
-            ) (builtins.attrValues cfg.settings);
+            assertion = lib.all (value: !builtins.isString value || builtins.match "[^\r\n]*" value != null) (builtins.attrValues cfg.settings);
             message = "services.robomp.settings string values must not contain newlines.";
           }
           {
-            assertion = !cfg.enable || lib.length (lib.unique (map (repo: lib.head (lib.splitString "/" repo)) cfg.repositories)) == 1;
+            assertion = !cfg.enable || lib.length (lib.unique (map dirOf cfg.repositories)) == 1;
             message = "services.robomp.repositories must share one owner: a GitHub App installation token covers a single account.";
           }
         ];

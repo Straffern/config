@@ -32,7 +32,7 @@
             else lib.concatStringsSep "/" (lib.tail (lib.splitString "/" roles.${r})))
           rs))}")
           config.dotfiles.ai.pstack));
-      treeSkills = lib.genAttrs (lib.attrNames (lib.filterAttrs (_: type: type == "directory") (builtins.readDir ./_agents/skills))) (skill: ./_agents/skills + "/${skill}");
+      treeSkills = builtins.mapAttrs (skill: _: ./_agents/skills + "/${skill}") (lib.filterAttrs (_: type: type == "directory") (builtins.readDir ./_agents/skills));
       skills = treeSkills // config.dotfiles.ai.skills;
       commander = pkgs.fetchurl {
         url = "https://registry.npmjs.org/commander/-/commander-14.0.0.tgz";
