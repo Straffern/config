@@ -14,17 +14,16 @@
     lib,
     host,
     ...
-  }:
-    lib.mkMerge [
-      {
-        services.tailscale.enable = true;
-        systemd.services.tailscaled = {
-          environment.TS_DEBUG_HEALTH_LOGS = "false";
-          serviceConfig.LogLevelMax = "notice";
-        };
-      }
-      (lib.optionalAttrs (host.hasAspect den.aspects.platform.impermanence) {
-        environment.persistence."/persist".directories = ["/var/lib/tailscale"];
-      })
-    ];
+  }: {
+    # Several aspects include this one; the key keeps a single copy of the list entry.
+    imports = lib.optional (host.hasAspect den.aspects.platform.impermanence) {
+      key = "tailscale-persistence";
+      environment.persistence."/persist".directories = ["/var/lib/tailscale"];
+    };
+    services.tailscale.enable = true;
+    systemd.services.tailscaled = {
+      environment.TS_DEBUG_HEALTH_LOGS = "false";
+      serviceConfig.LogLevelMax = "notice";
+    };
+  };
 }

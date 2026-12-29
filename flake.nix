@@ -38,7 +38,10 @@
     hunk.url = "github:modem-dev/hunk";
     impermanence = {
       url = "github:nix-community/impermanence";
-      inputs.nixpkgs.follows = "nixpkgs";
+      inputs = {
+        home-manager.follows = "home-manager";
+        nixpkgs.follows = "nixpkgs";
+      };
     };
     import-tree.url = "github:denful/import-tree";
     jjui = {
