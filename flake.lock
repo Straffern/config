@@ -101,11 +101,11 @@
     "cliproxy-antigravity": {
       "flake": false,
       "locked": {
-        "lastModified": 1797442911,
-        "narHash": "sha256-9Cz2TVhTT4+w8Ya2PLdeRNsvGmyeBWqu/TA398Pns0A=",
+        "lastModified": 1798471444,
+        "narHash": "sha256-9QhqXzfxPKzFXtIQUNit8IEh/ECjwPf+TpooFGPwdl8=",
         "owner": "adeebahmad01",
         "repo": "cliproxy-antigravity",
-        "rev": "b53cfa8b9cff4c074a201927666f1fe26d100f37",
+        "rev": "75cebfb6321a78be6a4ff9112f68a595904b72e3",
         "type": "github"
       },
       "original": {
