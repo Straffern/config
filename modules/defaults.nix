@@ -9,10 +9,10 @@
       den.batteries.hostname
       den.batteries.inputs'
     ];
-    nixos.system.stateVersion = "26.05";
     homeManager.home.stateVersion = "26.05";
   };
 
+  den.migrations.user-host-content.acknowledged = true;
   den.schema.user.classes = lib.mkDefault ["user" "homeManager"];
 
   den.schema.hm-host.includes = [
