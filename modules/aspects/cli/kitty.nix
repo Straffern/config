@@ -57,11 +57,7 @@ in {
       lib,
       pkgs,
       ...
-    }: let
-      dmsEnabled =
-        config.programs ? dank-material-shell
-        && config.programs.dank-material-shell.enable;
-    in {
+    }: {
       home.packages = [(kitty-same-cwd pkgs)];
       programs.kitty = {
         enable = true;
@@ -114,8 +110,8 @@ in {
           "super+l" = "no_op";
         };
         settings = {
-          background_opacity = lib.mkIf (!dmsEnabled) (lib.mkForce 1.0);
-          font_size = lib.mkIf (!dmsEnabled) 14;
+          background_opacity = lib.mkForce 1.0;
+          font_size = 14;
           shell = "zsh";
           allow_remote_control = "socket-only";
           listen_on = "unix:/tmp/kitty";

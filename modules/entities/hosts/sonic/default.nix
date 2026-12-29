@@ -4,7 +4,10 @@
   ...
 }: {
   flake-file.inputs = {
-    nixos-hardware.url = "github:nixos/nixos-hardware";
+    nixos-hardware = {
+      url = "github:nixos/nixos-hardware";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     nixos-facter-modules.url = "github:numtide/nixos-facter-modules";
     disko = {
       url = "github:nix-community/disko";
@@ -60,9 +63,7 @@
       den.aspects.apps.slack
       den.aspects.apps.shotwell
       den.aspects.apps.rex-rune
-      # Desktop shell: select exactly one of desktop.noctalia or desktop.dms.
       den.aspects.desktop.noctalia
-      # den.aspects.desktop.dms
       den.aspects.desktop.hyprland
       den.aspects.services.tailscale
       den.aspects.services.rex

@@ -24,7 +24,7 @@ in {
           default = null;
           description = ''
             User whose harness logins the gateways on this host share. Null runs CLIProxyAPI as its own
-            cliproxyapi user with its own agy accounts; OmniRoute requires a user.
+            cliproxyapi user with its own agy accounts.
           '';
         };
         clients = lib.mkOption {

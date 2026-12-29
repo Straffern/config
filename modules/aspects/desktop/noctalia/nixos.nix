@@ -22,19 +22,9 @@
         '';
       }
     ];
-    nixos = {
-      host,
-      pkgs,
-      ...
-    }: {
+    nixos = {pkgs, ...}: {
       imports = [inputs.noctalia.nixosModules.default];
       config = {
-        assertions = [
-          {
-            assertion = !(host.hasAspect den.aspects.desktop.dms);
-            message = "Select one desktop shell: DMS or Noctalia.";
-          }
-        ];
         # NetworkManager, Bluetooth, UPower, and power-profiles-daemon back Noctalia's controls.
         programs.noctalia = {
           enable = true;

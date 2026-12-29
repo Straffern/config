@@ -96,8 +96,7 @@ in {
       # Shared loopback-tunnel public key: permits forwarding to the loopback ports that services on this
       # host declare (the matching private key lives in SOPS).
       services.loopback-tunnel-server.authorizedKeys = ["ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIP+meqBkqaIuJrkxal6qpz/WNus3EB1vn+8uLEMHBkZP"];
-      # Whichever gateway is included above shares this user's harness logins: CLIProxyAPI's agy login and
-      # OmniRoute's claude, codex and nix profile mounts.
+      # CLIProxyAPI shares this user's agy login.
       services.ai-gateway.loginUser = "alex";
       # 7.6 GiB of RAM: agent dev servers and nix builds otherwise stall T3 threads or hit the OOM killer.
       # zram (priority 5) takes swap first; the disk swapfile (default priority -2) catches overflow.

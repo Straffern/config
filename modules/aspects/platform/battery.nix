@@ -1,18 +1,15 @@
 {den, ...}: {
   den.aspects.platform.battery.nixos = {
     config,
-    host,
     lib,
     pkgs,
     ...
   }: let
-    dmsEnabled = host.hasAspect den.aspects.desktop.dms;
     noctaliaEnabled = config.programs.noctalia.enable or false;
   in {
     services = {
-      # DMS switches power profiles itself; otherwise follow the AC state:
-      # balanced when plugged in, power-saver on battery.
-      udev.extraRules = lib.mkIf (!dmsEnabled) ''
+      # Follow the AC state: balanced when plugged in, power-saver on battery.
+      udev.extraRules = ''
         SUBSYSTEM=="power_supply", ATTR{type}=="Mains", RUN+="${pkgs.systemd}/bin/systemctl --no-block start power-profile-ac.service"
       '';
 
@@ -27,7 +24,7 @@
 
     powerManagement.enable = true;
 
-    systemd.services.power-profile-ac = lib.mkIf (!dmsEnabled) {
+    systemd.services.power-profile-ac = {
       description = "Set the power profile from the current AC state";
       after = ["power-profiles-daemon.service"];
       requires = ["power-profiles-daemon.service"];
@@ -40,7 +37,7 @@
       '';
     };
 
-    systemd.user.timers.notify-on-low-battery = lib.mkIf (!dmsEnabled && !noctaliaEnabled) {
+    systemd.user.timers.notify-on-low-battery = lib.mkIf (!noctaliaEnabled) {
       timerConfig = {
         OnBootSec = "2m";
         OnUnitInactiveSec = "2m";
@@ -49,7 +46,7 @@
       wantedBy = ["timers.target"];
     };
 
-    systemd.user.services.notify-on-low-battery = lib.mkIf (!dmsEnabled && !noctaliaEnabled) {
+    systemd.user.services.notify-on-low-battery = lib.mkIf (!noctaliaEnabled) {
       serviceConfig.PassEnvironment = "DISPLAY";
       script = ''
         for battery in /sys/class/power_supply/BAT*; do

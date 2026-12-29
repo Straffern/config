@@ -1,7 +1,7 @@
 {den, ...}: let
   p = den.lib.policy.pipe;
 in {
-  # AI gateways. A gateway is an aspect under services.ai-gateway (cliproxy, omniroute) that publishes its
+  # AI gateways. A gateway is an aspect under services.ai-gateway (cliproxy) that publishes its
   # endpoint on the `gateway` attribute; its id is the provider name every client gets. A client publishes the
   # `gateway-client` attribute with its secrets directory, and the gateway host accepts that client's key.
   den.attributes.gateway.description = "AI gateway endpoints served by a host: id, loopback port, API flavours";

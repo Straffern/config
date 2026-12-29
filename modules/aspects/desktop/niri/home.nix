@@ -31,7 +31,7 @@
     # Use same updated niri input for runtime package and config validation.
     programs.niri = {
       package = pkgs.niri;
-      # Keep only compositor integration here. DMS owns desktop preferences.
+      # Keep only compositor integration here. Noctalia owns desktop preferences.
       config = ''
         xwayland-satellite {
           path "${getExe inputs'.niri.packages.xwayland-satellite-unstable}"

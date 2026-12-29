@@ -103,23 +103,15 @@ Their prompt-time behavior remains dynamic. Nix permits four simultaneous
 builds with four cores each and 32 substitutions; its daemon has CPU and IO
 weights of 50. These weights affect contention, not a hard resource cap.
 
-DMS defaults to balanced on AC and power-saver on battery. Existing writable
-DMS settings are preserved: select Balanced under the AC power profile in
-DMS settings, equivalent to `"acProfileName": "1"`, and retain
-`"batteryProfileName": "0"`.
-
 Sonic uses 256 MiB background and 1 GiB foreground dirty-page thresholds,
 zero ratio thresholds, and a five-second writeback interval. Other hosts
 retain the battery aspect's writeback interval.
 
 ### Desktop shell
 
-A desktop host selects exactly one shell aspect: `desktop.noctalia` (Noctalia
-v5 with Noctalia Greeter) or `desktop.dms` (DankMaterialShell with Dank
-Greeter). Switch by swapping the include in the host entity and rebuilding.
-Both shells run under Hyprland and Niri; Noctalia Greeter preselects Hyprland
-when the host includes it. The first rebuild onto Noctalia needs its cache
-passed explicitly:
+Desktop hosts use `desktop.noctalia` (Noctalia v5 with Noctalia Greeter) under
+Hyprland and Niri; Noctalia Greeter preselects Hyprland when the host includes
+it. The first rebuild onto Noctalia needs its cache passed explicitly:
 
 ```bash
 nh os switch -- --option extra-substituters https://noctalia.cachix.org \

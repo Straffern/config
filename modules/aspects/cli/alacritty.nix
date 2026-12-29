@@ -1,24 +1,9 @@
-{
-  den,
-  inputs,
-  ...
-}: {
+{den, ...}: {
   den.aspects.cli.alacritty = {
     homeManager = {
-      config,
-      lib,
-      ...
-    }: let
-      dmsEnabled =
-        config.programs ? dank-material-shell
-        && config.programs.dank-material-shell.enable;
-    in {
       programs.alacritty = {
         enable = true;
         settings = {
-          general = lib.mkIf dmsEnabled {
-            import = ["~/.config/alacritty/dank-theme.toml"];
-          };
           shell.program = "zsh";
           window = {
             padding = {
