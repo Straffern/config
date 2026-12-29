@@ -1,15 +1,15 @@
-{
-  den,
-  inputs,
-  ...
-}: {
+_: {
   flake-file.inputs.voxtype = {
     url = "github:peteonrails/voxtype";
     inputs.nixpkgs.follows = "unstable";
   };
 
-  den.aspects.apps.voxtype.homeManager = {pkgs, ...}: let
-    packages = inputs.voxtype.packages.${pkgs.stdenv.hostPlatform.system};
+  den.aspects.apps.voxtype.homeManager = {
+    inputs',
+    pkgs,
+    ...
+  }: let
+    packages = inputs'.voxtype.packages;
     unwrapped = packages.voxtype-unwrapped.overrideAttrs (old: {
       buildInputs = (old.buildInputs or []) ++ [pkgs.sqlite];
     });

@@ -19,6 +19,7 @@
   den.aspects.desktop.noctalia.homeManager = {
     config,
     host,
+    inputs',
     lib,
     pkgs,
     ...
@@ -29,7 +30,7 @@
     niriEnabled = config.programs.niri.enable or false;
     hyprlandEnabled = host.hasAspect den.aspects.desktop.hyprland;
     configHome = config.xdg.configHome;
-    quickshell = inputs.quickshell.packages.${pkgs.stdenv.hostPlatform.system}.default;
+    quickshell = inputs'.quickshell.packages.default;
 
     # Template outputs that HM-managed configs include; seeded empty so includes resolve before the first render.
     themeFiles = {

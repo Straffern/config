@@ -17,9 +17,9 @@
   ];
 
   den.aspects.apps.helium.homeManager = {
-    lib,
     host,
-    pkgs,
+    inputs',
+    lib,
     ...
   }: {
     imports = [inputs.helium-browser.homeModules.default];
@@ -27,7 +27,7 @@
       # wrapGAppsHook uses a C wrapper, so shell parameter expansion becomes a
       # literal browser target. Use the platform-neutral Chromium flag directly.
       helium =
-        inputs.helium-browser.packages.${pkgs.stdenv.hostPlatform.system}.helium.overrideAttrs
+        inputs'.helium-browser.packages.helium.overrideAttrs
         (old: {
           preFixup =
             builtins.replaceStrings

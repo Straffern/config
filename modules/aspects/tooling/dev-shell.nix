@@ -1,20 +1,18 @@
-{
-  den,
-  inputs,
-  ...
-}: {
+_: {
   den.aspects.tooling.dev-shell = {
-    flake-parts = {pkgs, ...}: let
-      system = pkgs.stdenv.hostPlatform.system;
-    in {
+    flake-parts = {
+      inputs',
+      pkgs,
+      ...
+    }: {
       devShells.default = pkgs.mkShell {
         NIX_CONFIG = "extra-experimental-features = nix-command flakes";
         packages = [
           pkgs.nh
-          inputs.nixos-anywhere.packages.${system}.nixos-anywhere
-          inputs.deploy-rs.packages.${system}.default
+          inputs'.nixos-anywhere.packages.nixos-anywhere
+          inputs'.deploy-rs.packages.default
           pkgs.nixd
-          inputs.nixperf.packages.${system}.default
+          inputs'.nixperf.packages.default
           pkgs.statix
           pkgs.deadnix
           pkgs.alejandra

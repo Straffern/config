@@ -11,6 +11,7 @@
   };
   den.aspects.desktop.niri.homeManager = {
     config,
+    inputs',
     lib,
     pkgs,
     ...
@@ -33,7 +34,7 @@
       # Keep only compositor integration here. DMS owns desktop preferences.
       config = ''
         xwayland-satellite {
-          path "${getExe inputs.niri.packages.${pkgs.stdenv.hostPlatform.system}.xwayland-satellite-unstable}"
+          path "${getExe inputs'.niri.packages.xwayland-satellite-unstable}"
         }
         environment {
           QT_QPA_PLATFORMTHEME "qt6ct"

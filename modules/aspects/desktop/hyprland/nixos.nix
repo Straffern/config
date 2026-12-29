@@ -1,8 +1,4 @@
-{
-  den,
-  inputs,
-  ...
-}: {
+{den, ...}: {
   den.aspects.desktop.hyprland = {
     includes = [den.aspects.development.mutable-source];
     vmSmoke = [
@@ -22,11 +18,12 @@
     ];
     nixos = {
       config,
+      inputs',
       lib,
       pkgs,
       ...
     }: let
-      unstable = inputs.unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system};
+      unstable = inputs'.unstable.legacyPackages;
       cfg = config.programs.hyprland;
       session = pkgs.writeTextDir "share/wayland-sessions/hyprland.desktop" ''
         [Desktop Entry]

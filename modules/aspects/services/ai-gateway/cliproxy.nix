@@ -30,12 +30,12 @@ in {
   # cliproxyapi user, or as services.ai-gateway.loginUser when that is set.
   den.aspects.services.ai-gateway.cliproxy.nixos = {
     config,
+    inputs',
     lib,
     pkgs,
     ...
   }: let
-    system = pkgs.stdenv.hostPlatform.system;
-    llmAgents = inputs.llm-agents.packages.${system};
+    llmAgents = inputs'.llm-agents.packages;
     agy = "${llmAgents.antigravity-cli}/bin/agy";
     plugin = pkgs.callPackage ./_plugin.nix {src = inputs.cliproxy-antigravity;};
     loginUser = config.services.ai-gateway.loginUser;
