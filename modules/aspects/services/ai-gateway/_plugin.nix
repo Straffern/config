@@ -3,12 +3,11 @@
   src,
 }:
 # CLIProxyAPI loads plugins as C shared objects.
-# The module has no dependencies, so there is nothing to vendor.
 buildGoModule {
   pname = "cliproxy-antigravity";
   version = "unstable-${src.shortRev}";
   inherit src;
-  vendorHash = null;
+  vendorHash = "sha256-k8jFpsYhIGF14JPQ7Q9sKdk7t1p4d/x/LPeOWbvSpM8=";
   env.CGO_ENABLED = "1";
   buildPhase = ''
     runHook preBuild
