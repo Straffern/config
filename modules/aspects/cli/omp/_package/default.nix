@@ -52,6 +52,8 @@ in
     inherit version src;
 
     dontUnpack = true;
+    dontConfigure = true;
+    dontBuild = true;
     dontStrip = true;
 
     nativeBuildInputs =

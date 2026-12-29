@@ -29,7 +29,7 @@
     };
   };
 in
-  python312.pkgs.buildPythonApplication rec {
+  python312.pkgs.buildPythonApplication {
     pname = "amd-debug-tools";
     version = "0.2.11";
     format = "wheel";

@@ -60,7 +60,10 @@
     ];
     renderValue = value:
       if builtins.isBool value
-      then lib.boolToString value
+      then
+        if value
+        then "true"
+        else "false"
       else toString value;
     renderEnvironment = attrs:
       lib.concatStringsSep "\n" (

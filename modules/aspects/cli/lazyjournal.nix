@@ -1,13 +1,13 @@
 {den, ...}: let
   lazyjournal = pkgs:
-    pkgs.buildGoModule rec {
+    pkgs.buildGoModule (finalAttrs: {
       pname = "lazyjournal";
       version = "0.8.3";
 
       src = pkgs.fetchFromGitHub {
         owner = "Lifailon";
         repo = "lazyjournal";
-        rev = version;
+        rev = finalAttrs.version;
         hash = "sha256-fWFj76qaqhTgkI9EepRo88H0HMzzfmCIXgJABAbW9RU=";
       };
 
@@ -21,7 +21,7 @@
         license = licenses.mit;
         mainProgram = "lazyjournal";
       };
-    };
+    });
 in {
   den.aspects.cli.lazyjournal = {
     homeManager = {pkgs, ...}: {

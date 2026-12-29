@@ -13,6 +13,7 @@
       ...
     }: let
       inherit (config.dotfiles.ai) skillRoots roles;
+      inherit (lib) concatStringsSep splitString tail unique;
       # `roles`: omp `@role`s that omp-role-routing resolves. `models`: the model ids behind them.
       pstackFile = kind:
         pkgs.writeText "pstack-models-${kind}.md" (lib.concatLines ([
@@ -26,10 +27,10 @@
             "# /setup-pstack in omp: the models behind these roles are chosen in /model → Roles."
           ]
           ++ ["# defaults: 3"]
-          ++ lib.mapAttrsToList (setting: rs: "${setting}: ${lib.concatStringsSep ", " (lib.unique (map (r:
+          ++ lib.mapAttrsToList (setting: rs: "${setting}: ${concatStringsSep ", " (unique (map (r:
             if kind == "roles"
             then "@${r}"
-            else lib.concatStringsSep "/" (lib.tail (lib.splitString "/" roles.${r})))
+            else concatStringsSep "/" (tail (splitString "/" roles.${r})))
           rs))}")
           config.dotfiles.ai.pstack));
       treeSkills = builtins.mapAttrs (skill: _: ./_agents/skills + "/${skill}") (lib.filterAttrs (_: type: type == "directory") (builtins.readDir ./_agents/skills));

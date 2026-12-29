@@ -58,23 +58,26 @@
       # the selected generation once instead of re-activating the mutable
       # child afterwards. This replaces Home Manager's hm-setup-env wrapper;
       # keep the login shell and environment import in sync with it.
-      systemd.services = lib.mapAttrs' (user: home:
-        lib.nameValuePair "home-manager-${user}" {
-          serviceConfig.ExecStart = lib.mkForce "${pkgs.writeScript "hm-activate-${user}" ''
-            #! ${pkgs.runtimeShell} -el
-            eval "$(
-              XDG_RUNTIME_DIR=''${XDG_RUNTIME_DIR:-/run/user/$UID} systemctl --user show-environment 2> /dev/null \
-              | ${pkgs.gnused}/bin/sed -En '/^(DBUS_SESSION_BUS_ADDRESS|DISPLAY|WAYLAND_DISPLAY|XAUTHORITY|XDG_RUNTIME_DIR)=/s/^/export /p'
-            )"
-            generation="$1"
-            if [ -e "${home.xdg.stateHome}/mutable-sources/active" ] &&
-               [ -x "$generation/specialisation/mutable/activate" ]; then
-              generation="$generation/specialisation/mutable"
-            fi
-            exec "$generation/activate" --driver-version 1
-          ''} ${home.home.activationPackage}";
+      systemd.services =
+        lib.mapAttrs' (user: home: {
+          name = "home-manager-${user}";
+          value = {
+            serviceConfig.ExecStart = lib.mkForce "${pkgs.writeScript "hm-activate-${user}" ''
+              #! ${pkgs.runtimeShell} -el
+              eval "$(
+                XDG_RUNTIME_DIR=''${XDG_RUNTIME_DIR:-/run/user/$UID} systemctl --user show-environment 2> /dev/null \
+                | ${pkgs.gnused}/bin/sed -En '/^(DBUS_SESSION_BUS_ADDRESS|DISPLAY|WAYLAND_DISPLAY|XAUTHORITY|XDG_RUNTIME_DIR)=/s/^/export /p'
+              )"
+              generation="$1"
+              if [ -e "${home.xdg.stateHome}/mutable-sources/active" ] &&
+                 [ -x "$generation/specialisation/mutable/activate" ]; then
+                generation="$generation/specialisation/mutable"
+              fi
+              exec "$generation/activate" --driver-version 1
+            ''} ${home.home.activationPackage}";
+          };
         })
-      config.home-manager.users or {};
+        config.home-manager.users or {};
     };
     homeManager = {
       config,

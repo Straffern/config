@@ -81,23 +81,26 @@
       # from stdin when it is not a terminal, so systemd feeds it from the key file (never argv or the
       # environment). sops-nix decrypts in its own user unit, so the key may not exist yet at activation:
       # each oneshot waits for sops-nix and runs only once the key file is present.
-      systemd.user.services = lib.mapAttrs' (id: p:
-        lib.nameValuePair "autolith-auth-${id}" {
-          Unit = {
-            Description = "Store the autolith key for provider ${id}";
-            After = ["sops-nix.service"];
-            Wants = ["sops-nix.service"];
-            ConditionPathExists = p.apiKeyFile;
+      systemd.user.services =
+        lib.mapAttrs' (id: p: {
+          name = "autolith-auth-${id}";
+          value = {
+            Unit = {
+              Description = "Store the autolith key for provider ${id}";
+              After = ["sops-nix.service"];
+              Wants = ["sops-nix.service"];
+              ConditionPathExists = p.apiKeyFile;
+            };
+            Service = {
+              Type = "oneshot";
+              RemainAfterExit = true;
+              ExecStart = "${authScript} ${id}";
+              StandardInput = "file:${p.apiKeyFile}";
+            };
+            Install.WantedBy = ["default.target"];
           };
-          Service = {
-            Type = "oneshot";
-            RemainAfterExit = true;
-            ExecStart = "${authScript} ${id}";
-            StandardInput = "file:${p.apiKeyFile}";
-          };
-          Install.WantedBy = ["default.target"];
         })
-      providers;
+        providers;
     };
   };
 }

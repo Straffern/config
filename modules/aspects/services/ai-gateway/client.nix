@@ -28,12 +28,14 @@
         sopsFile = inputs.self + "/secrets/${dir}/gateway.yaml";
         key = "api_key";
       };
-      dotfiles.ai.providers = lib.listToAttrs (map (g:
-        lib.nameValuePair g.id {
-          apiKeyFile = config.sops.secrets.gateway_client.path;
-          apis = lib.mapAttrs (_: path: "http://127.0.0.1:${toString g.port}${path}") g.flavours;
+      dotfiles.ai.providers = lib.listToAttrs (map (g: {
+          name = g.id;
+          value = {
+            apiKeyFile = config.sops.secrets.gateway_client.path;
+            apis = lib.mapAttrs (_: path: "http://127.0.0.1:${toString g.port}${path}") g.flavours;
+          };
         })
-      gateway);
+        gateway);
     };
   };
 

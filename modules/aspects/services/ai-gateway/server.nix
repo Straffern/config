@@ -38,12 +38,14 @@ in {
       config = {
         services.ai-gateway.clients = lib.unique (map (client: client.dir) gateway-client);
         services.loopback-tunnel-server.ports = map (g: g.port) gateway;
-        sops.secrets = lib.listToAttrs (map (dir:
-          lib.nameValuePair "gateway_client_${dir}" {
-            sopsFile = secretsDir + "/${dir}/gateway.yaml";
-            key = "api_key";
+        sops.secrets = lib.listToAttrs (map (dir: {
+            name = "gateway_client_${dir}";
+            value = {
+              sopsFile = secretsDir + "/${dir}/gateway.yaml";
+              key = "api_key";
+            };
           })
-        config.services.ai-gateway.clients);
+          config.services.ai-gateway.clients);
       };
     };
   };

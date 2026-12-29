@@ -3,14 +3,14 @@
   buildGoModule,
   fetchFromGitHub,
 }:
-buildGoModule rec {
+buildGoModule (finalAttrs: {
   pname = "gh-fork-cleanup";
   version = "1.1.1";
 
   src = fetchFromGitHub {
     owner = "CodeWithEmad";
     repo = "gh-fork-cleanup";
-    rev = "v${version}";
+    rev = "v${finalAttrs.version}";
     hash = "sha256-cuvLy33CDB257QmePGwRIC/LX4HLg6hbWnjRi4pqkNk=";
   };
 
@@ -30,4 +30,4 @@ buildGoModule rec {
     license = licenses.mit;
     mainProgram = "gh-fork-cleanup";
   };
-}
+})

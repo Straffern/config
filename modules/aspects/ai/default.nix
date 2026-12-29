@@ -28,7 +28,7 @@
     options.dotfiles.ai = {
       # Providers are described by the APIs they serve; each harness maps the flavours it speaks.
       providers = lib.mkOption {
-        type = lib.types.attrsOf (lib.types.submodule {
+        type = lib.types.lazyAttrsOf (lib.types.submodule {
           options = {
             apiKeyFile = lib.mkOption {
               type = lib.types.str;

@@ -5,7 +5,7 @@
   git,
   jujutsu,
 }:
-rustPlatform.buildRustPackage rec {
+rustPlatform.buildRustPackage {
   pname = "ji";
   version = "0.1.6";
 

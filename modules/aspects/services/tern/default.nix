@@ -17,6 +17,11 @@
   perDir = f: builtins.listToAttrs (builtins.concatLists (builtins.attrValues (builtins.mapAttrs f dirs)));
   digits = map toString [1 2 3 4 5 6 7 8 9];
   p = "ctrl+space>";
+  prefixed = binds:
+    builtins.listToAttrs (map (key: {
+      name = p + key;
+      value = binds.${key};
+    }) (builtins.attrNames binds));
   keybinds =
     perDir (key: dir: [
       {
@@ -41,22 +46,22 @@
         value = "goto_tab:${n}";
       })
       digits)
-    // {
-      "${p}:" = "palette";
-      "${p}p>v" = "split_right";
-      "${p}p>s" = "split_down";
-      "${p}p>x" = "close_pane";
-      "${p}p>z" = "zoom";
-      "${p}p>o" = "next_pane";
-      "${p}w>c" = "new_tab";
-      "${p}w>r" = "rename_tab";
-      "${p}w>x" = "close_tab";
-      "${p}w>h" = "previous_tab";
-      "${p}w>l" = "next_tab";
-      "${p}w>w" = "mission_control";
-      "${p}r>=" = "equalize";
-      "${p}s>s" = "switch_session";
-      "${p}s>r" = "rename_session";
+    // prefixed {
+      ":" = "palette";
+      "p>v" = "split_right";
+      "p>s" = "split_down";
+      "p>x" = "close_pane";
+      "p>z" = "zoom";
+      "p>o" = "next_pane";
+      "w>c" = "new_tab";
+      "w>r" = "rename_tab";
+      "w>x" = "close_tab";
+      "w>h" = "previous_tab";
+      "w>l" = "next_tab";
+      "w>w" = "mission_control";
+      "r>=" = "equalize";
+      "s>s" = "switch_session";
+      "s>r" = "rename_session";
     };
 in {
   den.aspects.services.tern.client = {
