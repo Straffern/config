@@ -10,8 +10,7 @@
   den.aspects.services.ai-gateway.client = {
     includes = [
       den.aspects.services.ai-gateway.client-tunnel
-      den.aspects.services.ai-gateway.client-id-user
-      den.aspects.services.ai-gateway.client-id-home
+      den.aspects.services.ai-gateway.client-id
     ];
 
     homeManager = {
@@ -48,12 +47,8 @@
     };
   };
 
-  # A client's secrets directory is its entity's sopsDir (see den.schema in tooling/sops-config.nix). A host user
-  # takes it from its host; a home takes it from itself. A standalone home's host is synthetic and has no sopsDir,
-  # so the host piece is inert there.
-  den.aspects.services.ai-gateway.client-id-user = {host, ...}:
-    lib.optionalAttrs (host ? sopsDir) {gateway-client = {dir = host.sopsDir;};};
-  den.aspects.services.ai-gateway.client-id-home = {home, ...}: {
-    gateway-client = {dir = home.sopsDir;};
+  # A client's secrets directory is its host's sopsDir (see den.schema in tooling/sops-config.nix).
+  den.aspects.services.ai-gateway.client-id = {host, ...}: {
+    gateway-client = {dir = host.sopsDir;};
   };
 }

@@ -10,6 +10,12 @@
       })
       hosts);
 in {
+  # External hosts back standalone homes so `host` is a full Den host entity (hasAspect, sopsDir) with no OS config.
+  den.hosts.x86_64-linux = builtins.listToAttrs (map (host: {
+      name = host;
+      value.class = "external";
+    })
+    hosts);
   # Standalone alex@gronkilous decrypts with its ~/.ssh/id_ed25519 (profiles/standalone-server.nix).
   # alex@server has no recipient yet: add its key here before it reads any secret.
   den.homes.x86_64-linux =

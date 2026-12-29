@@ -32,6 +32,7 @@
       })
     h.users);
 
+  nixosHosts = lib.filterAttrs (_: h: h.class == "nixos") den.hosts.x86_64-linux;
   hostEntities =
     lib.mapAttrsToList (name: h: let
       users = userRecipients name h;
@@ -61,7 +62,7 @@
           ++ users
         else users;
     })
-    den.hosts.x86_64-linux;
+    nixosHosts;
 
   # Homes: sopsDir is the host part of the name (alex@gronkilous -> gronkilous).
   homeEntities =
@@ -89,7 +90,7 @@
         reason = "admin";
       })
       u.sopsAdminKeys))
-  (lib.concatMap (h: lib.attrValues h.users) (lib.attrValues den.hosts.x86_64-linux)));
+  (lib.concatMap (h: lib.attrValues h.users) (lib.attrValues nixosHosts)));
 
   # Keys (`recipients` or `readers`) of every entity whose scope includes `aspect`.
   readersOf = field: label: aspect:
@@ -202,7 +203,7 @@
           age = inputs.self.nixosConfigurations.${name}.config.home-manager.users.${uname}.sops.age;
         })
       h.users))
-    den.hosts.x86_64-linux)
+    nixosHosts)
     ++ lib.concatLists (lib.mapAttrsToList (name: h:
       lib.optional (h.sopsRecipient != null) {
         label = "${name} entity";

@@ -341,13 +341,13 @@ in {
       system,
       ...
     }: let
-      hosts = config.den.hosts.${system} or {};
+      hosts = lib.filterAttrs (_: host: host.class == "nixos") (config.den.hosts.${system} or {});
       enabledHosts = lib.filterAttrs (name: host:
         assert lib.assertMsg (host.vmSmoke.enable || host.vmSmoke.skipReason != null)
         "${name}: vmSmoke.skipReason is required when vmSmoke.enable is false";
         assert lib.assertMsg ((host.vmSmoke.loginUser == null) == (host.vmSmoke.sessionCommand == null))
         "${name}: vmSmoke.loginUser and vmSmoke.sessionCommand must be configured together";
-          host.class == "nixos" && host.vmSmoke.enable)
+          host.vmSmoke.enable)
       hosts;
     in {
       # On demand, not in `checks`: `nix build .#vmSmoke.<host> -L`.

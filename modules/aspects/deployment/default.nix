@@ -7,7 +7,7 @@
 }: let
   enabledHosts =
     lib.concatMapAttrs (
-      _system: hosts: lib.filterAttrs (_: host: host.deployment.enable) hosts
+      _system: hosts: lib.filterAttrs (_: host: host.class == "nixos" && host.deployment.enable) hosts
     )
     config.den.hosts;
 
@@ -39,7 +39,7 @@
   deploy.nodes =
     lib.mapAttrs mkNode enabledHosts
     // {
-      # Standalone home, not a Den host: `deploy .#gronkilous` == `home-manager switch -b backup`.
+      # Standalone home on external host: `deploy .#gronkilous` == `home-manager switch -b backup`.
       gronkilous = {
         hostname = "gronkilous";
         sshUser = "alex";
