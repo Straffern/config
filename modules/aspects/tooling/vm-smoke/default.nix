@@ -202,7 +202,7 @@
       '';
     };
 in {
-  den.quirks.vmSmoke.description = "NixOS VM smoke-test descriptors";
+  den.attributes.vmSmoke.description = "NixOS VM smoke-test descriptors";
 
   den.schema.host = {
     includes = [den.aspects.tooling.vm-smoke];

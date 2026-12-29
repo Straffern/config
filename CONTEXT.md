@@ -10,7 +10,7 @@ NixOS dotfiles for three hosts — `frostmourne`, `palantir`, and `sonic` — on
 - **profile** — a thin include-only aspect (`profiles.desktop`, `profiles.development`, …). Profiles do not own class configuration.
 - **class** — a module system a payload is written for. Callers include whole aspects; they do not import another aspect’s class payload.
 - **policy** — topology or routing. This repository adds none beyond package/output routing already in `modules/output-routing.nix`.
-- **quirk / pipe** — structured data collected from selected aspects. `vmSmoke` is the quirk that carries VM probes and their VM-only fixture modules.
+- **attribute / pipe** — structured data collected from selected aspects. `vmSmoke` is the attribute that carries VM probes and their VM-only fixture modules.
 
 ## Hosts
 
@@ -29,7 +29,7 @@ NixOS dotfiles for three hosts — `frostmourne`, `palantir`, and `sonic` — on
 - **host secrets** — `secrets/<host>/default.yaml` and `secrets/<host>/*.yaml` for listed extras (e.g. `secrets/palantir/robomp.yaml`, `secrets/frostmourne/kubernetes.yaml`), encrypted to the host key and the admin key only. Each entity owns `secrets/<dir>/`; `.sops.yaml` is generated from the recipients declared on the Den entities.
 - **home secrets** — `secrets/<home>/default.yaml`, decrypted by Home Manager at login with the passphrase-free `~/.config/sops/age/home-manager.txt`. They hold only values the user's processes read anyway; anything root-only belongs in host secrets.
 - **Gateway client keys** — `secrets/<dir>/gateway.yaml` holds one `api_key` per client, read on the gateway host as `gateway_client_<dir>` and accepted by every active gateway backend. `<dir>` is the entity's `sopsDir`: a host's is its name, a home's is the host part of its name (`alex@gronkilous` → `gronkilous`), both overridable on the schema. `services.ai-gateway.clients` lists the directories of every client; Palantir derives it from the entities including `services.ai-gateway.client` (sonic's user, and standalone homes except `alex@server`, which excludes it).
-- **AI gateways** — each gateway is a den aspect under `services.ai-gateway` (`cliproxy`, `omniroute`) that publishes `gateway = {id; port; flavours}`; its id is the provider name clients get. `services.ai-gateway.server` consumes those quirks and serves the gateway host's backends. Included gateways are per host: Palantir includes `cliproxy`, and `omniroute` is defined on no host.
+- **AI gateways** — each gateway is a den aspect under `services.ai-gateway` (`cliproxy`, `omniroute`) that publishes `gateway = {id; port; flavours}`; its id is the provider name clients get. `services.ai-gateway.server` consumes those attributes and serves the gateway host's backends. Included gateways are per host: Palantir includes `cliproxy`, and `omniroute` is defined on no host.
 
 ## Mutable sources and desktop shells
 

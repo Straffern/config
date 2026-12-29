@@ -2,12 +2,12 @@
   p = den.lib.policy.pipe;
 in {
   # AI gateways. A gateway is an aspect under services.ai-gateway (cliproxy, omniroute) that publishes its
-  # endpoint on the `gateway` quirk; its id is the provider name every client gets. A client publishes the
-  # `gateway-client` quirk with its secrets directory, and the gateway host accepts that client's key.
-  den.quirks.gateway.description = "AI gateway endpoints served by a host: id, loopback port, API flavours";
-  den.quirks.gateway-client.description = "AI gateway clients: the secrets directory whose gateway.yaml key a backend accepts";
+  # endpoint on the `gateway` attribute; its id is the provider name every client gets. A client publishes the
+  # `gateway-client` attribute with its secrets directory, and the gateway host accepts that client's key.
+  den.attributes.gateway.description = "AI gateway endpoints served by a host: id, loopback port, API flavours";
+  den.attributes.gateway-client.description = "AI gateway clients: the secrets directory whose gateway.yaml key a backend accepts";
 
-  # Quirk values stay in their own scope, so clients pull every host's gateways into their user or home scope.
+  # Attribute values stay in their own scope, so clients pull every host's gateways into their user or home scope.
   den.policies.ai-gateway-user = {user, ...}: [(p.from "gateway" [(p.collectAll ({host, ...}: true))])];
   den.policies.ai-gateway-home = {home, ...}: [(p.from "gateway" [(p.collectAll ({host, ...}: true))])];
   # The gateway host pulls the keys of every client user and home.
