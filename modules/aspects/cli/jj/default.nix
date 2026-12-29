@@ -51,14 +51,15 @@ in {
         lib,
         pkgs,
         ...
-      }: {
+      }: let
+        starship = jj-starship pkgs;
+      in {
         config = {
           home.packages = [
-            inputs'.unstable.legacyPackages.jujutsu
             pkgs.watchman
             pkgs.difftastic
             (jjui inputs')
-            (jj-starship pkgs)
+            starship
           ];
 
           programs.zsh.initContent = lib.mkAfter ''
@@ -77,7 +78,7 @@ in {
 
           programs.starship.settings = {
             custom.jj = {
-              command = "${jj-starship pkgs}/bin/jj-starship";
+              command = "${starship}/bin/jj-starship";
               when = "jj-starship detect";
             };
             git_branch.disabled = false;
@@ -257,7 +258,7 @@ in {
           ...
         }: let
           models = config.dotfiles.ai.models;
-          revsetAi = jj-revset-ai inputs' pkgs models.jjRevset (import ../../ai/_packages.nix {inherit inputs' pkgs;}).pi;
+          revsetAi = jj-revset-ai inputs' pkgs models.jjRevset config.lib.harness.pi;
         in {
           options.dotfiles.ai.models = {
             jjAsk = lib.mkOption {

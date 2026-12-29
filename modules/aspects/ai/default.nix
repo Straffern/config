@@ -18,7 +18,13 @@
 
   # Shared options the harnesses fill in. Declared on every entity rather than inside `ai`, so an
   # entity that excludes `ai` still evaluates the settings other modules write (a proxy client's providers).
-  den.default.homeManager = {lib, ...}: {
+  den.default.homeManager = {
+    lib,
+    pkgs,
+    ...
+  }: {
+    # Wraps a harness so its state lives under XDG (see _wrap.nix).
+    config.lib.harness.wrap = import ./_wrap.nix {inherit pkgs;};
     options.dotfiles.ai = {
       # Providers are described by the APIs they serve; each harness maps the flavours it speaks.
       providers = lib.mkOption {

@@ -112,25 +112,15 @@
                 src = pkgs.zsh-vi-mode;
                 file = "share/zsh-vi-mode/zsh-vi-mode.plugin.zsh";
               }
+              # Has no plugin file: Home Manager puts its site-functions on fpath before compinit.
               {
                 name = "zsh-completions";
-                file = "zsh-completions.plugin.zsh";
-                src = pkgs.fetchFromGitHub {
-                  owner = "zsh-users";
-                  repo = "zsh-completions";
-                  rev = "0.35.0";
-                  sha256 = "sha256-GFHlZjIHUWwyeVoCpszgn4AmLPSSE8UVNfRmisnhkpg=";
-                };
+                src = pkgs.zsh-completions;
               }
               {
                 name = "zsh-nix-shell";
-                file = "nix-shell.plugin.zsh";
-                src = pkgs.fetchFromGitHub {
-                  owner = "chisui";
-                  repo = "zsh-nix-shell";
-                  rev = "v0.8.0";
-                  sha256 = "1lzrn0n4fxfcgg65v0qhnj7wnybybqzs4adz7xsrkgmcsr0ii8b7";
-                };
+                src = pkgs.zsh-nix-shell;
+                file = "share/zsh-nix-shell/nix-shell.plugin.zsh";
               }
             ];
           };

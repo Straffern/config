@@ -33,7 +33,7 @@
     in {
       home.sessionVariables.CODEX_HOME = dir;
       home.packages = [
-        ((import ./_wrap.nix) {inherit pkgs;} {
+        (config.lib.harness.wrap {
           name = "codex";
           pkg = inputs'.llm-agents.packages.codex;
           env.CODEX_HOME = dir;

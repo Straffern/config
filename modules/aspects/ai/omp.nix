@@ -20,10 +20,23 @@
       roles = pkgs.writeText "omp-roles.json" (builtins.toJSON (removeAttrs config.dotfiles.ai.roles ["codex"]));
       # omp speaks OpenAI Chat Completions to custom providers.
       providers = lib.filterAttrs (_: p: p.apis.openai-chat != null) config.dotfiles.ai.providers;
+      # omp resolves its config root from PI_CONFIG_DIR (relative to $HOME). PI_CODING_AGENT_DIR would switch
+      # it off the XDG layout, so it is unset; the XDG_* defaults make omp use its XDG data, state and cache dirs.
+      omp = config.lib.harness.wrap {
+        name = "omp";
+        pkg = inputs'.llm-agents.packages.omp;
+        env = {
+          PI_CONFIG_DIR = ".config/omp";
+          XDG_DATA_HOME = "$HOME/.local/share";
+          XDG_STATE_HOME = "$HOME/.local/state";
+          XDG_CACHE_HOME = "$HOME/.cache";
+        };
+        unset = ["PI_CODING_AGENT_DIR"];
+      };
     in
       lib.mkMerge [
         {
-          home.packages = [(import ./_packages.nix {inherit inputs' pkgs;}).omp];
+          home.packages = [omp];
           dotfiles.ai.pstackFiles.".config/omp/agent/rules/pstack-models.md" = "roles";
 
           # omp uses its XDG data, state and cache dirs only when they already exist.

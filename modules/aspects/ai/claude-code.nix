@@ -7,7 +7,7 @@
     ...
   }: let
     dir = "${config.xdg.configHome}/claude";
-    claude = (import ./_wrap.nix) {inherit pkgs;} {
+    claude = config.lib.harness.wrap {
       name = "claude";
       pkg = inputs'.llm-agents.packages.claude-code;
       env.CLAUDE_CONFIG_DIR = dir;

@@ -6,7 +6,6 @@
       config,
       inputs',
       lib,
-      pkgs,
       ...
     }: let
       inherit (config.dotfiles.ai) roles;
@@ -39,7 +38,7 @@
       default = split roles.default;
     in {
       home.packages = [
-        ((import ./_wrap.nix) {inherit pkgs;} {
+        (config.lib.harness.wrap {
           name = "goose";
           pkg = inputs'.llm-agents.packages.goose-cli;
           env = {

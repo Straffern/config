@@ -5,19 +5,21 @@
       config,
       inputs',
       lib,
-      pkgs,
       ...
     }: let
       inherit (config.dotfiles.ai) roles;
       cliproxy = config.dotfiles.ai.providers.cliproxy or null;
       # Models of the roles routed through provider `id`, as pi has no discovery for custom providers.
       roleModels = id:
-        map (id: {inherit id;}) (lib.unique (lib.concatMap (m: let
-          parts = lib.splitString "/" m;
-        in
-          lib.optional (lib.head parts == id) (lib.concatStringsSep "/" (lib.tail parts))) (lib.attrValues roles)));
+        map (id: {inherit id;}) (lib.unique (map (lib.removePrefix "${id}/") (lib.filter (lib.hasPrefix "${id}/") (lib.attrValues roles))));
     in {
-      home.packages = [(import ./_packages.nix {inherit inputs' pkgs;}).pi];
+      lib.harness.pi = config.lib.harness.wrap {
+        name = "pi";
+        pkg = inputs'.llm-agents.packages.pi;
+        # pi reads PI_CODING_AGENT_DIR (its config root) rather than PI_CONFIG_DIR.
+        env.PI_CODING_AGENT_DIR = "\${XDG_CONFIG_HOME:-$HOME/.config}/pi/agent";
+      };
+      home.packages = [config.lib.harness.pi];
       # Same provider ids as omp, so role values work as `pi --model`.
       xdg.configFile."pi/agent/models.json" = lib.mkIf (cliproxy != null) {
         text = builtins.toJSON {

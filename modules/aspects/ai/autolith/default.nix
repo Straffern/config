@@ -16,7 +16,7 @@
         AUTOLITH_SITE_CONFIG_ROOT = siteDir;
         AUTOLITH_WEB_SEARCH = "disabled";
       };
-      autolithPkg = (import ../_wrap.nix) {inherit pkgs;} {
+      autolithPkg = config.lib.harness.wrap {
         name = "autolith";
         pkg = inputs'.llm-agents.packages.autolith;
         inherit env;

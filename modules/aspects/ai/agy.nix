@@ -7,13 +7,12 @@ _: {
       config,
       inputs',
       lib,
-      pkgs,
       ...
     }: let
       root = "${config.xdg.configHome}/antigravity";
       # --gemini_dir is undocumented: the build fails if an upstream bump drops it, rather than letting
       # agy fall back to ~/.gemini.
-      agy = (import ./_wrap.nix) {inherit pkgs;} {
+      agy = config.lib.harness.wrap {
         name = "agy";
         pkg = inputs'.llm-agents.packages.antigravity-cli;
         args = ["--gemini_dir=${root}"];
