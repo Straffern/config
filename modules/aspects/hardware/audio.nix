@@ -25,7 +25,6 @@
           alsa.enable = true;
           alsa.support32Bit = true;
           pulse.enable = true;
-          jack.enable = true;
           raopOpenFirewall = true;
 
           # AirPlay (RAOP) Discovery and Stability

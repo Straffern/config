@@ -48,7 +48,7 @@
                 pager = "delta";
               };
               color.ui = true;
-              interactive.diffFitler = "delta --color-only";
+              interactive.diffFilter = "delta --color-only";
               delta = {
                 enable = true;
                 navigate = true;
@@ -68,8 +68,8 @@
               };
               init.defaultBranch = "master";
               safe.directory = [
-                "/home/${config.home.username}/.dotfiles"
-                "/home/${config.home.username}/.cache/nix/tarball-cache"
+                "${config.home.homeDirectory}/.dotfiles"
+                "${config.home.homeDirectory}/.cache/nix/tarball-cache"
               ];
               "url.git@github.com:".insteadOf = [
                 "https://github.com/"
