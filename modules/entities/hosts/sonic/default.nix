@@ -123,11 +123,6 @@
       #   ensureDefaultPrinter = "Canon-TS3300-series";
       # };
 
-      home-manager = {
-        useUserPackages = true;
-        backupFileExtension = "pre-home-manager";
-        overwriteBackup = true;
-      };
       imports = [
         inputs.disko.nixosModules.disko
         ./_/hardware-configuration.nix

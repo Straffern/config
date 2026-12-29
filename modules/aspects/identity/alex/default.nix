@@ -26,10 +26,6 @@ in {
     user.openssh.authorizedKeys.keys = [key];
 
     homeManager = {
-      unfree.packages = [
-        "goofcord"
-        "keymapp"
-      ];
       xdg.dataFile."face.icon".source = ./_assets/pfp.jpg;
       xdg.dataFile."sounds/bell.oga".source = ./_assets/fuck.oga;
     };
