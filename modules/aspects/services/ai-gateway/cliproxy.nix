@@ -94,6 +94,7 @@ in {
         "deepseek-v4p1-flash"
         "deepseek-v4p1-flash-1017"
         "deepseek-v4p1-flash-1214"
+        "deepseek-v4p1-flash-1214-ultrafast"
         "ember-1"
         "glm-5p3"
         "glm-5p3-flash"
