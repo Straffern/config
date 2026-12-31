@@ -6,6 +6,12 @@ Procedures are discovered with learn and listed by name. Test discovery by askin
 
 Use procedure-neighbors with a base, workspace and Dice threshold to shortlist pairs for source review. Similar documentation alone does not establish equivalence.
 
+* Rules
+
+A new background rule needs *rule-minimum-traces* distinct evidence IDs, a current fact or deduction matching each premise, and a body distinct from active rules. This applies in every workspace. Manual definitions and revisions of active rules bypass the guard. Revisit deferred rules once their observations exist.
+
+Call (rule-audit base workspace) with a knowledge base and the checkout namestring. Count :proved rows for rules with current justifications. Check :missing for premise patterns without a match. Inspect joins and guards for :no-proof rows. Use :consumers to find contracts and diagnoses that reference the output predicate. Compare :duplicate-of pairs before merging.
+
 * Diagnostics
 
 Load probes.lisp. For each spec in *repository-probes*, call (repository-probe-payload spec "ht." "heretask/platform") with your namespace and GitHub OWNER/REPO. Define the corresponding probe predicate with entity arguments sample, topic and result, keyed by sample and topic. Review and admit the returned contract locally before using the diagnosis.run arguments. Supply a fresh sample per run. PR checks require gh and one bookmark on @-. Confirm required checks independently. The editor probe detects only direct jj children in the current directory.

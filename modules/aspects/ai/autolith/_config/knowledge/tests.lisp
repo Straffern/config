@@ -41,6 +41,46 @@
     (assert (search "due: no observed calls" (getf (third views) :content)))
     (assert (equal (getf (second views) :content) (format nil "- hidden: Example.~%")))))
 
+(let* ((directory (uiop:ensure-directory-pathname
+                   (format nil "/tmp/autolith-rule-guard-test-~D-~D/" (get-universal-time) (random 1000000))))
+       (configuration (progn (ensure-directories-exist directory)
+                             (setinka:make-configuration
+                              :overrides (list :working-directory directory :data-root directory))))
+       (workspace (knowledge--workspace configuration)))
+  (flet ((schema (name)
+           (knowledge-make-schema :predicate name :arguments '((:name "target" :type :string))))
+         (rule (id premises conclusion &optional (evidence '("one" "two")))
+           (list :kind :rule :id id :action "define" :evidence evidence
+                 :rule (annealing--rule-source
+                        (json-encode (json-object "premises" premises "conclusion" conclusion))))))
+    (unwind-protect
+         (progn
+           (dolist (name '("t.seen" "t.blocked" "t.never" "t.out"))
+             (knowledge-define-schema configuration (schema name)))
+           (knowledge-assert configuration (knowledge-make-proposition (schema "t.seen") '("a")) :basis :assumption)
+           (knowledge-assert configuration (knowledge-make-proposition (schema "t.blocked") '("a") :negated t)
+                             :basis :assumption)
+           (let* ((seen (vector "t.seen" "?x")) (out (vector "t.out" "?x"))
+                  (snapshot (list :base (knowledge-base-read configuration) :workspace workspace))
+                  (good (rule "good" (vector seen) out))
+                  (negated (rule "negated" (vector seen (vector "not" (vector "t.blocked" "?x"))) out))
+                  (retain '(:kind :rule :id "old" :action "retain"))
+                  (procedure '(:kind :procedure :id "p" :action "define" :evidence ("one"))))
+             (assert (equal (list good negated retain procedure)
+                            (admit-rules
+                             (list good negated retain procedure
+                                   (rule "renamed" (vector (vector "t.seen" "?y")) (vector "t.out" "?y"))
+                                   (rule "one-trace" (vector seen) (vector "t.never" "?x") '("one" "one"))
+                                   (rule "no-input" (vector (vector "t.never" "?x")) out))
+                             snapshot)))
+             (let ((staged (annealing--stage snapshot
+                                             (list good (rule "dead" (vector (vector "t.never" "?x")) out))
+                                             :now (get-universal-time))))
+               (assert (equal '(("dead" :missing-input) ("good" :proved))
+                              (sort (loop for row in (rule-audit staged workspace)
+                                          collect (list (getf row :id) (getf row :state)))
+                                    #'string< :key #'first))))))
+      (uiop:delete-directory-tree directory :validate t :if-does-not-exist :ignore))))
 (load (merge-pathnames "evaluation.lisp" *load-truename*))
 (load (merge-pathnames "probes.lisp" *load-truename*))
 (assert (null (ignore-errors
