@@ -2,8 +2,9 @@
 
 Treat the supplementary procedure index as leads, not proof of implementation.
 Compare related definitions before adding one. Skip uncertain duplicates rather
-than overwriting unseen definitions. Prefer procedures that perform work and
-return usable results. Submit no additions when nothing qualifies.
+than overwriting unseen definitions. A new procedure must call a tool such as
+shell.run and return usable results. Definitions that only return a plan, checklist
+or command text are rejected. Submit no additions when nothing qualifies.
 
 Retire a procedure only when a replacement covers every use. Lack of recent calls
 alone is inconclusive. Usage counts span revisions. Investigate failures before
