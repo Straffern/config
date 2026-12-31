@@ -1,15 +1,23 @@
 (in-package #:autolith)
 
-(defun calls-tool-p (form)
-  "Return true if unquoted code in FORM calls or references a tool function such as shell.run."
+(defun calls-tool-p (form &optional (depth 0))
+  "Return true if evaluated code in FORM calls or references a tool function such as shell.run.
+DEPTH counts the backquotes around FORM. Only code at depth zero is evaluated."
   (flet ((tool-name-p (x) (and (symbolp x) (find #\. (symbol-name x)))))
-    (and (consp form)
-         (not (eq 'quote (first form)))
-         (or (tool-name-p (first form))
-             (and (eq 'function (first form)) (tool-name-p (second form)))
-             (loop for rest = form then (cdr rest) while (consp rest)
-                     thereis (calls-tool-p (car rest))))
-         t)))
+    (cond ((sb-int:comma-p form) (calls-tool-p (sb-int:comma-expr form) (1- depth)))
+          ((and (plusp depth) (simple-vector-p form))
+           (some (lambda (x) (calls-tool-p x depth)) form))
+          ((atom form) nil)
+          ((eq 'sb-int:quasiquote (first form)) (calls-tool-p (second form) (1+ depth)))
+          ((and (zerop depth) (eq 'quote (first form))) nil)
+          ((and (zerop depth)
+                (or (tool-name-p (first form))
+                    (and (eq 'function (first form)) (tool-name-p (second form)))))
+           t)
+          (t (loop for rest = form then (cdr rest)
+                   while (consp rest)
+                     thereis (calls-tool-p (car rest) depth)
+                   finally (return (calls-tool-p rest depth)))))))
 
 (defun procedure-rejections-pathname (base)
   (merge-pathnames "procedure-rejections.sexp" (knowledge-base-pathname base)))

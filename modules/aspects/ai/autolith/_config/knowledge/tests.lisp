@@ -82,6 +82,20 @@
                                     #'string< :key #'first))))))
       (uiop:delete-directory-tree directory :validate t :if-does-not-exist :ignore))))
 
+(loop for (expected form) in '((t (shell.run :command "true"))
+                               (t (mapcar #'shell.run xs))
+                               (nil '(shell.run))
+                               (nil #((shell.run)))
+                               (nil `(shell.run :command ,x))
+                               (nil `(a ,'(shell.run)))
+                               (nil `(a `(b ,(shell.run))))
+                               (t `(:out ,(shell.run :command x)))
+                               (t `(:out ,@(shell.run)))
+                               (t `(:out . ,(shell.run)))
+                               (t `#(1 ,(shell.run)))
+                               (t `(a `(b ,(c ,(shell.run))))))
+      do (assert (eq expected (calls-tool-p (list form))) () "Wrong tool call result for ~S" form))
+
 (let* ((directory (uiop:ensure-directory-pathname
                    (format nil "/tmp/autolith-admission-test-~D-~D/" (get-universal-time) (random 1000000))))
        (configuration (progn (ensure-directories-exist directory)
