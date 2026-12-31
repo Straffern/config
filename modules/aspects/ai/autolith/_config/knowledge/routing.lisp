@@ -6,7 +6,6 @@
                "platform-stack-post-restack" "platform-worker-health" "platform-verification-plan"
                "platform-session-resume" "platform-blast-radius"))))
 
-(defvar *preferred-readers* nil)
 (defun procedure-terms (text)
   (remove-duplicates
    (loop for word in (uiop:split-string (string-downcase text)
@@ -16,26 +15,6 @@
                                 :test #'equal)))
            collect word)
    :test #'equal))
-
-(defun rank-procedures (entries text)
-  "Prefer matching identifiers, then documentation. Preserve catalog order on ties."
-  (let ((terms (procedure-terms text)))
-    (labels ((hits (s) (length (intersection terms (procedure-terms s) :test #'equal)))
-             (score (entry)
-               (+ (* 4 (hits (getf entry :id)))
-                  (if (and (member (getf entry :id) *preferred-readers* :test #'equal)
-                           (plusp (hits (getf entry :id)))) 3 0)
-                  (min 3 (hits (or (and (getf entry :source)
-                                        (ignore-errors (procedure-documentation entry))) ""))))))
-      (mapcar #'cdr (stable-sort (loop for e in entries collect (cons (score e) e)) #'> :key #'car)))))
-
-(defvar *procedure-intent* nil)
-
-(unless (sb-int:encapsulated-p 'knowledge-base-procedures 'intent)
-  (sb-int:encapsulate 'knowledge-base-procedures 'intent
-    (lambda (original base workspace)
-      (let ((entries (funcall original base workspace)))
-        (if *procedure-intent* (rank-procedures entries *procedure-intent*) entries)))))
 
 (defun repository-policy (workspace)
   "Match configured primary roots and jj pointers to their canonical repository."
@@ -94,20 +73,6 @@
             (values records nil (not (null records))))))
       (setf (gethash key *seeded-workspaces*) t))))
 
-(unless (sb-int:encapsulated-p 'procedure-catalog-context 'intent)
-  (sb-int:encapsulate 'procedure-catalog-context 'intent
-    (lambda (original request)
-      (let ((config (request-context-configuration request)))
-        (multiple-value-bind (policy source) (repository-policy (knowledge--workspace config))
-          (when (and (knowledge-active-p config) (not (request-context-compaction-p request))
-                     (find "procedure" (request-context-tool-namespaces request) :test #'equal))
-            (handler-case (seed-repository-workspace config policy source)
-              (error (e) (warn "Repository knowledge import failed: ~A" e))))
-          (let ((*preferred-readers* (getf policy :readers))
-                (*procedure-intent* (when (request-context-conversation request)
-                                      (request-context-latest-user-text request))))
-            (funcall original request)))))))
-
 (defvar *symbolic-intent* nil)
 
 (defun focus-symbolic-rows (rows text limit)
@@ -126,6 +91,13 @@
 (unless (sb-int:encapsulated-p 'symbolic-knowledge-catalog-context 'focus)
   (sb-int:encapsulate 'symbolic-knowledge-catalog-context 'focus
     (lambda (original request)
+      (let ((config (request-context-configuration request)))
+        (multiple-value-bind (policy source) (repository-policy (knowledge--workspace config))
+          (when (and (knowledge-active-p config)
+                     (not (request-context-compaction-p request))
+                     (not (zerop (length (request-context-tool-namespaces request)))))
+            (handler-case (seed-repository-workspace config policy source)
+              (error (e) (warn "Repository knowledge import failed: ~A" e))))))
       (let ((*symbolic-intent*
               (when (and (request-context-conversation request)
                          (not (request-context-compaction-p request)))

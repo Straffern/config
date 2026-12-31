@@ -17,31 +17,6 @@
     (lambda (original)
       (format nil "~A~2%~A" (funcall original) *review-guidance*))))
 
-;;; Reviewers sometimes annotate evidence IDs with commentary. Normalize before validation.
-(defun annealing-evidence--normalize (entry trace-ids)
-  "Return decision ENTRY with each evidence string that contains a selected trace ID replaced by it."
-  (flet ((cited-id (cited)
-           (or (find cited trace-ids :test #'equal)
-               (and (stringp cited) (find-if (lambda (id) (search id cited)) trace-ids))
-               cited)))
-    (or (ignore-errors
-          (cons (first entry)
-                (mapcar (lambda (field)
-                          (if (equal (first field) "evidence")
-                              (list "evidence"
-                                    (cons (first (second field))
-                                          (remove-duplicates (mapcar #'cited-id (rest (second field)))
-                                                             :test #'equal)))
-                              field))
-                        (rest entry))))
-        entry)))
-
-(unless (sb-int:encapsulated-p 'annealing--decision 'annotated-evidence)
-  (sb-int:encapsulate 'annealing--decision 'annotated-evidence
-    (lambda (decide entry snapshot trace-ids)
-      (funcall decide (annealing-evidence--normalize entry trace-ids)
-               snapshot trace-ids))))
-
 (defun review-procedure-index (snapshot)
   "Summarize active procedures absent from the review, using only its workspace snapshot."
   (let* ((shown (loop for key in '(:objects :catalog)

@@ -31,7 +31,7 @@ poteto-mode names Cursor and Claude Code tools. Read them as these Autolith equi
 
 - Work that spans turns, blockers and decisions: one agenda item each; read `agenda:current` first.
 - Typed facts and rules with sources: `fact:relevant` and `rule-define`. Check `fact:predicates`, `fact:rules`, `fact:contracts` and `fact:diagnoses` before defining new vocabulary.
-- Reusable workflows: check `fact:procedures` and run a match with `procedure.run`. Annealing turns repeated experience into procedures and rules, so record attempts and outcomes concretely instead of writing pstack-specific memory.
+- Reusable workflows: find procedures with `learn` (namespace `procedure`) and run one through `use` as `procedure.<id>`. Annealing turns repeated experience into procedures and rules, so record attempts and outcomes concretely instead of writing pstack-specific memory.
 
 ## Missions
 

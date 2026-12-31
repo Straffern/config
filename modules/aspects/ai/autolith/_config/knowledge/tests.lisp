@@ -14,10 +14,6 @@
   (assert (null (guide nil nil)))
   (assert (null (guide '("resource") t))))
 
-(assert (equal (annealing-evidence--normalize
-                '(:object ("evidence" (:array "abc: note" "abc" "other"))) '("abc"))
-               '(:object ("evidence" (:array "abc" "other")))))
-
 (let* ((example (find-if (lambda (line) (uiop:string-prefix-p "{" line))
                          (uiop:split-string *review-guidance* :separator '(#\Newline))))
        (base (make-instance 'knowledge-base :pathname #p"test.sexp"))
@@ -44,16 +40,6 @@
     (assert (= 3 (length views)))
     (assert (search "due: no observed calls" (getf (third views) :content)))
     (assert (equal (getf (second views) :content) (format nil "- hidden: Example.~%")))))
-
-(let ((entries (list (list :id "ash-codegen") (list :id "platform-stack-status"))))
-  (assert (equal "platform-stack-status"
-                 (getf (first (rank-procedures entries "What is the stack status?")) :id)))
-  (assert (equal entries (rank-procedures entries "unrelated"))))
-
-(let ((*preferred-readers* '("stack-inspect")))
-  (assert (equal "stack-inspect"
-                 (getf (first (rank-procedures '((:id "stack-other") (:id "stack-inspect"))
-                                               "stack")) :id))))
 
 (let* ((base (make-instance 'knowledge-base :pathname #p"test.sexp"))
        (source "/source/") (target "/target/"))
@@ -123,3 +109,110 @@
   (assert (equal (focus-symbolic-rows rows "ht.verified verification" 2)
                  (list (second rows) (first rows))))
   (assert (equal (focus-symbolic-rows rows "unrelated" 1) (list (first rows)))))
+
+(let* ((call (lambda (call-id name args)
+               (json-encode (json-object "type" "function_call" "namespace" "procedure"
+                                         "name" name "call_id" call-id
+                                         "arguments" (json-encode args)))))
+       (records (list (list :provider-item :wire-json
+                            (funcall call "b" "example" (json-object "text" "x")))
+                      '(:tool-result :tool "procedure.example" :call-id "b" :category :success
+                        :time 13 :output "Values:\nNIL")
+                      (list :provider-item :wire-json
+                            (funcall call "c" "broken" (json-object "text" "y")))
+                      '(:tool-result :tool "procedure.broken" :call-id "c" :category :failure
+                        :time 14 :output "failed"))))
+  (with-input-from-string (stream (format nil "~{~S~%~}" records))
+    (assert (equal (review-call-events stream)
+                   '((:call "b" "example") (:result "b" :ok 13 :value)
+                     (:call "c" "broken") (:result "c" :error 14 :unknown))))))
+
+(let* ((call (lambda (call-id name args)
+               (json-encode (json-object "type" "function_call" "namespace" "procedure"
+                                         "name" name "call_id" call-id
+                                         "arguments" (json-encode args)))))
+       (records (list (list :provider-item :wire-json
+                            (funcall call "d" "define" (json-object "id" "x" "source" "(lambda () 1)")))
+                      '(:tool-result :tool "procedure.define" :call-id "d" :category :success
+                        :time 15 :output "Values:\nNIL")
+                      (list :provider-item :wire-json
+                            (funcall call "e" "_define" (json-object)))
+                      '(:tool-result :tool "procedure._define" :call-id "e" :category :success
+                        :time 16 :output "Values:\nNIL"))))
+  (with-input-from-string (stream (format nil "~{~S~%~}" records))
+    (assert (equal (review-call-events stream)
+                   '((:call "e" "define") (:result "e" :ok 16 :value))))))
+
+(flet ((write-forms (path forms)
+         (ensure-directories-exist path)
+         (with-open-file (stream path :direction :output :if-exists :supersede :external-format :utf-8)
+           (let ((*print-readably* t) (*print-circle* t))
+             (dolist (form forms) (prin1 form stream) (terpri stream))))))
+  (let* ((directory (merge-pathnames (format nil "autolith-knowledge-test-~D/" (get-internal-real-time))
+                                     #p"/tmp/"))
+         (workspace "/workspace/")
+         (old-wire (json-encode (json-object "type" "function_call" "namespace" "procedure" "name" "run"
+                                             "call_id" "a" "arguments"
+                                             (json-encode (json-object "id" "example" "arguments" (json-object))))))
+         (new-wire (json-encode (json-object "type" "function_call" "namespace" "procedure" "name" "example"
+                                             "call_id" "b" "arguments" (json-encode (json-object)))))
+         (chunk (merge-pathnames "conversations/chan/00000000000000000001.sexp" directory))
+         (facts (merge-pathnames "facts.sexp" directory)))
+    (unwind-protect
+         (progn
+           (write-forms facts (list (list :lisp-procedure-defined :workspace workspace :id "example" :source "s")
+                                    (list :lisp-procedure-retired :workspace workspace :id "old")))
+           (write-forms chunk (list (list :conversation :id "chan" :directory workspace)
+                                    (list :provider-item :wire-json old-wire)
+                                    (list :tool-result :tool "procedure.run" :call-id "a" :status :ok
+                                          :category :success :time 12 :output "Values:\nNIL")
+                                    (list :provider-item :wire-json new-wire)
+                                    (list :tool-result :tool "procedure.example" :call-id "b" :category :neutral
+                                          :time 13 :output "Values:\nNIL")))
+           (multiple-value-bind (stats missed unreadable)
+               (review-call-stats directory workspace '("example"))
+             (declare (ignore unreadable))
+             (assert (zerop missed))
+             (assert (equal (gethash "example" stats) (list 1 0 13 0 0))))
+           (let ((audit (procedure-audit directory workspace)))
+             (assert (= 1 (getf audit :defined-ids)))
+             (assert (= 1 (getf audit :retirements)))
+             (assert (= 1 (getf audit :successful-calls)))
+             (assert (= 0 (getf audit :failed-calls)))))
+      (uiop:delete-directory-tree directory :validate t :if-does-not-exist :ignore))))
+
+(let* ((directory (merge-pathnames (format nil "autolith-knowledge-test-~D/" (get-internal-real-time))
+                                   #p"/tmp/"))
+       (configuration (setinka:make-configuration
+                       :overrides (list :knowledge-mode :active
+                                        :working-directory directory
+                                        :data-root directory)))
+       (original (symbol-function 'seed-repository-workspace))
+       (calls nil))
+  (unwind-protect
+       (progn
+         (setf (symbol-function 'seed-repository-workspace)
+               (lambda (configuration policy source)
+                 (push (list configuration policy source) calls)))
+          (symbolic-knowledge-catalog-context
+           (make-instance 'request-context :configuration configuration
+                                           :conversation nil
+                                           :tool-namespaces (vector "learn" "use")
+                                           :compaction-p nil))
+          (assert (= 1 (length calls)))
+          (symbolic-knowledge-catalog-context
+           (make-instance 'request-context :configuration configuration
+                                           :conversation nil
+                                           :tool-namespaces (vector "learn" "use")
+                                           :compaction-p t))
+          (assert (= 1 (length calls)))
+          (symbolic-knowledge-catalog-context
+           (make-instance 'request-context :configuration configuration
+                                           :conversation nil
+                                           :tool-namespaces #()
+                                           :compaction-p nil))
+          (assert (= 1 (length calls))))
+    (setf (symbol-function 'seed-repository-workspace) original)
+    (uiop:delete-directory-tree directory :validate t :if-does-not-exist :ignore)))
+
+(assert (eq :value (review-return (format nil "Output:~%hello~%Values:~%NIL"))))

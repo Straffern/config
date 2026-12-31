@@ -1,8 +1,8 @@
 * Procedure discovery and reuse
 
-Load tests.lisp in a fresh Autolith worker. For a local audit load evaluation.lisp and call (procedure-audit directory workspace) with a data directory pathname and an exact checkout namestring including the trailing slash. Counts cover direct procedure.run results in retained chunks, grouped by the recorded directory. A successful tool call need not solve the task. Definitions include manual changes. Redefinitions include repairs and refinements.
+Load tests.lisp in a fresh Autolith worker. For a local audit load evaluation.lisp and call (procedure-audit directory workspace) with a data directory pathname and an exact checkout namestring including the trailing slash. Counts cover procedure calls (procedure.<id> results and legacy procedure.run records) in retained chunks, grouped by the recorded directory. A successful tool call need not solve the task. Definitions include manual changes. Redefinitions include repairs and refinements.
 
-The request catalog ranks names and documentation against the latest message before truncation. Full catalog queries keep name order. Test discovery by asking a fresh child to check the parent for conflicts without naming tools. Verify diagnosis.run in its channel and check the new observation's source.
+Procedures are discovered with learn and listed by name. Test discovery by asking a fresh child to check the parent for conflicts without naming tools. Verify diagnosis.run in its channel and check the new observation's source.
 
 For each conversation request, rank rule and predicate names and descriptions against the latest message. Preview up to 12 rules and 20 predicates. Search fact:rules and fact:predicates for the full catalogues.
 * Rule coverage
@@ -10,9 +10,9 @@ For each conversation request, rank rule and predicate names and descriptions ag
 Call (rule-audit base workspace) with a knowledge base and the checkout namestring. Count :proved rows for rules with current justifications. Check :missing for premise patterns without a match. Inspect joins and guards for :no-proof rows. Use :consumers to find contracts and diagnoses that reference the output predicate. A reference does not establish historical use. Compare :duplicate-of pairs before merging. The comparison preserves clause order and ignores variable names.
 * Repository policies
 
-Add a plist to *repository-policies* in routing.lisp. Set :root to the primary checkout directory relative to home, with a trailing slash. Matching uses the actual jj repository. Set :readers to approved procedure IDs and :prefix to a schema and rule namespace, for example ht. Omit either to skip that import. Matching readers rank higher on name hits.
+Add a plist to *repository-policies* in routing.lisp. Set :root to the primary checkout directory relative to home, with a trailing slash. Matching uses the actual jj repository. Set :readers to approved procedure IDs and :prefix to a schema and rule namespace, for example ht. Omit either to skip that import.
 
-On the first active procedure request per process in a sibling checkout, import missing readers, schemas and active rules from the primary in one transaction. Local edits and retirements take precedence. Facts, permissions and contract admissions are checkout-specific. Removing a policy stops future imports. Existing copies are local definitions.
+On the first active request per process in a sibling checkout, import missing readers, schemas and active rules from the primary in one transaction. Local edits and retirements take precedence. Facts, permissions and contract admissions are checkout-specific. Removing a policy stops future imports. Existing copies are local definitions.
 
 Set :minimum-traces to the number of distinct evidence IDs required for new background procedures. Platform uses two. Review the uses separately because two traces can describe one incident. Manual definitions and revisions bypass this threshold.
 
