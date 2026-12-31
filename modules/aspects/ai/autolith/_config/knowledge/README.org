@@ -6,6 +6,12 @@ Procedures are discovered with learn and listed by name. Test discovery by askin
 
 Use procedure-neighbors with a base, workspace and Dice threshold to shortlist pairs for source review. Similar documentation alone does not establish equivalence.
 
+A new background procedure must call a tool in unquoted code. Rejected definitions are appended with their source to procedure-rejections.sexp beside facts.sexp. Review them there and define useful ones manually. Manual definitions and revisions of active procedures bypass the guard.
+
+* Contracts
+
+Call (contract-audit base workspace) to list contracts whose tool does not exist. Each conversation request in an affected workspace carries the same list as a warning. MCP tools are not checked.
+
 * Rules
 
 A new background rule needs *rule-minimum-traces* distinct evidence IDs, a current fact or deduction matching each premise, and a body distinct from active rules. This applies in every workspace. Manual definitions and revisions of active rules bypass the guard. Revisit deferred rules once their observations exist.

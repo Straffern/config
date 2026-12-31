@@ -45,6 +45,7 @@
 
 (load (merge-pathnames "evaluation.lisp" *load-truename*))
 (load (merge-pathnames "rules.lisp" *load-truename*))
+(load (merge-pathnames "admission.lisp" *load-truename*))
 
 (unless (sb-int:encapsulated-p 'annealing--review-context 'usage)
   (sb-int:encapsulate 'annealing--review-context 'usage
