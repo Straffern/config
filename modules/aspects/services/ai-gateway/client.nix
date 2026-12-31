@@ -4,9 +4,9 @@
   lib,
   ...
 }: {
-  # A client: every gateway in the fleet becomes a provider named by its id, reached on this host's loopback
-  # with this client's own key, which the gateway hosts accept. client-tunnel forwards those ports from the
-  # gateway host; a client on the gateway host itself excludes it.
+  # A client: every upstream of every gateway in the fleet becomes a provider named by its id, reached on this
+  # host's loopback with this client's own key, which the gateway hosts accept. client-tunnel forwards those
+  # ports from the gateway host; a client on the gateway host itself excludes it.
   den.aspects.services.ai-gateway.client = {
     includes = [
       den.aspects.services.ai-gateway.client-tunnel
@@ -28,14 +28,14 @@
         sopsFile = inputs.self + "/secrets/${dir}/gateway.yaml";
         key = "api_key";
       };
-      dotfiles.ai.providers = lib.listToAttrs (map (g: {
-          name = g.id;
-          value = {
-            apiKeyFile = config.sops.secrets.gateway_client.path;
-            apis = lib.mapAttrs (_: path: "http://127.0.0.1:${toString g.port}${path}") g.flavours;
-          };
+      dotfiles.ai.providers = lib.mkMerge (map (g:
+        lib.mapAttrs (_: upstream: {
+          inherit (upstream) ownedBy prefix;
+          apiKeyFile = config.sops.secrets.gateway_client.path;
+          apis = lib.mapAttrs (_: path: "http://127.0.0.1:${toString g.port}${path}") upstream.flavours;
         })
-        gateway);
+        g.upstreams)
+      gateway);
     };
   };
 

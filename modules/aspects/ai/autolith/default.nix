@@ -32,25 +32,35 @@
         done | sort -V | tail -n1 | cut -d' ' -f2-)
         exec "$newest" auth "$1"
       '';
-      providers = lib.filterAttrs (_: p: p.apis.openai-chat != null) config.dotfiles.ai.providers;
-      ordinaryProviders = builtins.removeAttrs providers ["cliproxy"];
-      registration = id: p: ''
-        (register-openai-compatible-provider
-         :name ${builtins.toJSON id}
-         :description ${builtins.toJSON id}
-         :endpoint ${builtins.toJSON "${p.apis.openai-chat}/chat/completions"}
-         :models-endpoint ${builtins.toJSON "${p.apis.openai-chat}/models"})
+      # Claude goes over Anthropic Messages, which keeps its prompt caching and thinking.
+      providers = lib.filterAttrs (_: p: p.apis.anthropic != null || p.apis.openai-chat != null) config.dotfiles.ai.providers;
+      registration = id: p: let
+        str = builtins.toJSON;
+        api =
+          if p.apis.anthropic != null
+          then {
+            protocol = ":anthropic-messages";
+            endpoint = "${p.apis.anthropic}/v1/messages";
+            models = "${p.apis.anthropic}/v1/models";
+          }
+          else {
+            protocol = ":chat-completions";
+            endpoint = "${p.apis.openai-chat}/chat/completions";
+            models = "${p.apis.openai-chat}/models";
+          };
+        # Role models are declared, so they resolve before the first discovery refresh.
+        roleModels =
+          lib.unique (map (lib.removePrefix "${id}/")
+            (lib.filter (lib.hasPrefix "${id}/") (lib.attrValues config.dotfiles.ai.roles)));
+      in ''
+        (register-gateway-provider ${str id}
+         :protocol ${api.protocol}
+         :endpoint ${str api.endpoint}
+         :models-endpoint ${str api.models}
+         :owned-by ${str p.ownedBy}
+         :prefix ${str p.prefix}
+         :models '(${lib.concatMapStringsSep " " str roleModels}))
       '';
-      cliproxy = providers.cliproxy or null;
-      cliproxyExtension =
-        lib.replaceStrings
-        ["@OPENAI_ENDPOINT@" "@ANTHROPIC_ENDPOINT@" "@MODELS_ENDPOINT@"]
-        (map builtins.toJSON [
-          "${cliproxy.apis.openai-chat}/chat/completions"
-          "${cliproxy.apis.anthropic}/v1/messages"
-          "${cliproxy.apis.openai-chat}/models"
-        ])
-        (builtins.readFile ./_config/cliproxy.lisp);
     in {
       home.packages = [autolithPkg];
       home.sessionVariables = env;
@@ -72,10 +82,9 @@
         "autolith/pstack.lisp".source = config.lib.mutableSources.source ./_config/pstack.lisp;
         # cl-skills rejects skill files that resolve outside their root, so link the root itself.
         "autolith/site/skills".source = config.lib.mutableSources.source ./_config/skills;
-        "autolith/providers.lisp".text = ''
-          ${lib.optionalString (cliproxy != null) cliproxyExtension}
-          ${lib.concatStrings (lib.mapAttrsToList registration ordinaryProviders)}
-        '';
+        "autolith/providers.lisp".text =
+          builtins.readFile ./_config/gateway.lisp
+          + lib.concatStrings (lib.mapAttrsToList registration providers);
       };
       # Autolith keeps each provider's key in its private credential store. `auth <id>` reads the key
       # from stdin when it is not a terminal, so systemd feeds it from the key file (never argv or the

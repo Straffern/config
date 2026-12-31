@@ -11,17 +11,36 @@ in {
     flake = false;
   };
 
-  # Served on loopback only; the tunnel carries it to clients. Flavours are path suffixes under the base URL.
+  # Served on loopback only; the tunnel carries it to clients. Each upstream is a provider of its own on the
+  # clients: `ownedBy` selects its models in /v1/models, `prefix` is what the gateway puts before their names,
+  # and flavours are path suffixes under the base URL.
   den.aspects.services.ai-gateway.cliproxy = {
     includes = [den.aspects.services.ai-gateway.server];
     gateway = {
-      id = "cliproxy";
       inherit port;
-      flavours = {
-        openai-chat = "/v1";
-        openai-responses = "/v1";
-        anthropic = "";
-        gemini = "";
+      upstreams = let
+        chat = ownedBy: prefix: {
+          inherit ownedBy prefix;
+          flavours.openai-chat = "/v1";
+        };
+      in {
+        cc = {
+          ownedBy = "anthropic";
+          prefix = "";
+          flavours.anthropic = "";
+        };
+        cx = {
+          ownedBy = "openai";
+          prefix = "";
+          flavours = {
+            openai-chat = "/v1";
+            openai-responses = "/v1";
+          };
+        };
+        agy = chat "google-antigravity-cli" "agy/";
+        go = chat "opencode-go" "opencode-go/";
+        zen = chat "opencode-zen" "opencode-zen/";
+        fw = chat "fireworks" "fireworks/";
       };
     };
   };

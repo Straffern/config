@@ -7,11 +7,11 @@
       lib,
       ...
     }: let
-      inherit (config.dotfiles.ai) roles;
-      cliproxy = config.dotfiles.ai.providers.cliproxy or null;
-      # Models of the roles routed through provider `id`, as pi has no discovery for custom providers.
-      roleModels = id:
-        map (id: {inherit id;}) (lib.unique (map (lib.removePrefix "${id}/") (lib.filter (lib.hasPrefix "${id}/") (lib.attrValues roles))));
+      inherit (config.dotfiles.ai) roles providers;
+      # Models of the roles routed through provider `id`, as pi has no discovery for custom providers. pi sends
+      # ids as they are, so they carry the gateway's prefix.
+      roleModels = id: prefix:
+        map (role: {id = prefix + lib.removePrefix "${id}/" role;}) (lib.unique (lib.filter (lib.hasPrefix "${id}/") (lib.attrValues roles)));
     in {
       lib.harness.pi = config.lib.harness.wrap {
         name = "pi";
@@ -20,23 +20,26 @@
         env.PI_CODING_AGENT_DIR = "\${XDG_CONFIG_HOME:-$HOME/.config}/pi/agent";
       };
       home.packages = [config.lib.harness.pi];
-      # Same provider ids as omp, so role values work as `pi --model`.
-      xdg.configFile."pi/agent/models.json" = lib.mkIf (cliproxy != null) {
+      # Same provider ids as omp, so values of roles without a gateway prefix work as `pi --model`.
+      xdg.configFile."pi/agent/models.json" = lib.mkIf (providers != {}) {
         text = builtins.toJSON {
-          providers = {
-            cliproxy = {
-              baseUrl = cliproxy.apis.openai-chat;
-              api = "openai-completions";
-              apiKey = "!cat ${cliproxy.apiKeyFile}";
-              models = roleModels "cliproxy";
-            };
-            cliproxy-claude = {
-              baseUrl = cliproxy.apis.anthropic;
-              api = "anthropic-messages";
-              apiKey = "!cat ${cliproxy.apiKeyFile}";
-              models = roleModels "cliproxy-claude";
-            };
-          };
+          providers = lib.mapAttrs (id: p:
+            {
+              apiKey = "!cat ${p.apiKeyFile}";
+              models = roleModels id p.prefix;
+            }
+            // (
+              if p.apis.anthropic != null
+              then {
+                baseUrl = p.apis.anthropic;
+                api = "anthropic-messages";
+              }
+              else {
+                baseUrl = p.apis.openai-chat;
+                api = "openai-completions";
+              }
+            ))
+          providers;
         };
       };
     };

@@ -8,26 +8,34 @@
       lib,
       ...
     }: let
-      inherit (config.dotfiles.ai) roles;
-      cliproxy = config.dotfiles.ai.providers.cliproxy or null;
+      inherit (config.dotfiles.ai) roles providers;
+      # goose sends model names as they are, so they carry the gateway's prefix.
       split = m: let
         parts = lib.splitString "/" m;
-      in {
         provider = lib.head parts;
-        model = lib.concatStringsSep "/" (lib.tail parts);
+      in {
+        inherit provider;
+        model = (providers.${provider}.prefix or "") + lib.concatStringsSep "/" (lib.tail parts);
       };
-      # Custom providers carry omp's provider ids, so a role value splits into --provider and --model.
-      provider = id: engine: base_url: {
+      # Custom providers carry omp's provider ids.
+      customProvider = id: p: {
         name = "goose/custom_providers/${id}.json";
         value.text = builtins.toJSON {
-          inherit engine base_url;
+          engine =
+            if p.apis.anthropic != null
+            then "anthropic"
+            else "openai";
+          base_url =
+            if p.apis.anthropic != null
+            then p.apis.anthropic
+            else "${p.apis.openai-chat}/chat/completions";
           name = id;
           display_name = id;
           requires_auth = true;
           supports_streaming = true;
           auth = {
             command = "cat";
-            args = [cliproxy.apiKeyFile];
+            args = [p.apiKeyFile];
           };
           models = map (name: {
             inherit name;
@@ -49,10 +57,7 @@
       ];
       xdg.configFile =
         {"goose/AGENTS.md".source = config.lib.mutableSources.source ./_agents/AGENTS.md;}
-        // lib.optionalAttrs (cliproxy != null) (lib.listToAttrs [
-          (provider "cliproxy" "openai" "${cliproxy.apis.openai-chat}/chat/completions")
-          (provider "cliproxy-claude" "anthropic" cliproxy.apis.anthropic)
-        ]);
+        // lib.mapAttrs' customProvider providers;
     };
   };
 }

@@ -15,11 +15,11 @@
     # `claude-<id>` runs claude against an Anthropic-speaking provider through a settings file.
     # Plain `claude` keeps its own login.
     providers = lib.filterAttrs (_: p: p.apis.anthropic != null) config.dotfiles.ai.providers;
-    # The default role's model, when it is one of this provider's Claude models (omp's `<id>-claude`).
+    # The default role's model, when it is one of this provider's.
     defaultModel = id: let
       parts = lib.splitString "/" config.dotfiles.ai.roles.default;
     in
-      lib.optionalAttrs (lib.head parts == "${id}-claude") {model = lib.concatStringsSep "/" (lib.tail parts);};
+      lib.optionalAttrs (lib.head parts == id) {model = lib.concatStringsSep "/" (lib.tail parts);};
     providerWrapper = id: p: let
       settings = pkgs.writeText "claude-${id}-settings.json" (builtins.toJSON ({
           apiKeyHelper = "cat ${p.apiKeyFile}";

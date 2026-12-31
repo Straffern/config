@@ -34,6 +34,15 @@
               type = lib.types.str;
               description = "File holding the provider's API key.";
             };
+            ownedBy = lib.mkOption {
+              type = lib.types.str;
+              description = "`owned_by` value of this provider's models in the endpoint's model list.";
+            };
+            prefix = lib.mkOption {
+              type = lib.types.str;
+              default = "";
+              description = "Prefix the endpoint expects before this provider's model names.";
+            };
             apis = {
               openai-chat = lib.mkOption {
                 type = lib.types.nullOr lib.types.str;
@@ -92,19 +101,19 @@
     };
     config.dotfiles.ai = {
       roles = lib.mapAttrs (_: lib.mkDefault) {
-        default = "cliproxy-claude/claude-opus-5-6";
-        plan = "cliproxy-claude/claude-opus-5-6";
-        slow = "cliproxy-claude/claude-opus-5-6";
-        task = "cliproxy-claude/claude-sonnet-5-6";
-        smol = "cliproxy/opencode-go/deepseek-v4.1-flash";
-        commit = "cliproxy/gpt-6-luna";
-        tiny = "cliproxy/gpt-6-luna";
-        advisor = "cliproxy/gpt-6.3-astra";
-        vision = "cliproxy/gpt-5.6-sol";
+        default = "cc/claude-opus-5-6";
+        plan = "cc/claude-opus-5-6";
+        slow = "cc/claude-opus-5-6";
+        task = "cc/claude-sonnet-5-6";
+        smol = "go/deepseek-v4.1-flash";
+        commit = "cx/gpt-6-luna";
+        tiny = "cx/gpt-6-luna";
+        advisor = "cx/gpt-6.3-astra";
+        vision = "cx/gpt-5.6-sol";
         web = "web/exa";
-        pstack_panel_b = "cliproxy/gpt-6.3-astra";
-        pstack_panel_c = "cliproxy/gpt-6.2-sol";
-        codex = "cliproxy/gpt-6.2-sol";
+        pstack_panel_b = "cx/gpt-6.3-astra";
+        pstack_panel_c = "cx/gpt-6.2-sol";
+        codex = "cx/gpt-6.2-sol";
       };
       pstack = lib.mapAttrs (_: lib.mkDefault) {
         "feature, refactoring" = ["task"];
