@@ -4,19 +4,6 @@ Load tests.lisp in a fresh Autolith worker. For a local audit load evaluation.li
 
 Procedures are discovered with learn and listed by name. Test discovery by asking a fresh child to check the parent for conflicts without naming tools. Verify diagnosis.run in its channel and check the new observation's source.
 
-For each conversation request, rank rule and predicate names and descriptions against the latest message. Preview up to 12 rules and 20 predicates. Search fact:rules and fact:predicates for the full catalogues.
-* Rule coverage
-
-Call (rule-audit base workspace) with a knowledge base and the checkout namestring. Count :proved rows for rules with current justifications. Check :missing for premise patterns without a match. Inspect joins and guards for :no-proof rows. Use :consumers to find contracts and diagnoses that reference the output predicate. A reference does not establish historical use. Compare :duplicate-of pairs before merging. The comparison preserves clause order and ignores variable names.
-* Repository policies
-
-Add a plist to *repository-policies* in routing.lisp. Set :root to the primary checkout directory relative to home, with a trailing slash. Matching uses the actual jj repository. Set :readers to approved procedure IDs and :prefix to a schema and rule namespace, for example ht. Omit either to skip that import.
-
-On the first active request per process in a sibling checkout, import missing readers, schemas and active rules from the primary in one transaction. Local edits and retirements take precedence. Facts, permissions and contract admissions are checkout-specific. Removing a policy stops future imports. Existing copies are local definitions.
-
-Set :minimum-traces to the number of distinct evidence IDs required for new background procedures. Platform uses two. Review the uses separately because two traces can describe one incident. Manual definitions and revisions bypass this threshold.
-
-Set :rule-minimum-traces to filter new background rules. Platform requires two distinct evidence IDs. Each premise must match at least one current fact or deduction before the review. Check joins and guards separately. Define authoritative invariants manually if they must precede observations. Revisit deferred ideas from their original traces once observations exist.
 Use procedure-neighbors with a base, workspace and Dice threshold to shortlist pairs for source review. Similar documentation alone does not establish equivalence.
 
 * Diagnostics
@@ -29,4 +16,4 @@ For each procedure due for review, compare direct calls across revisions and ins
 
 Match retained detached jobs by conversation and parent call ID. Count jobs separately because one call can start several jobs. Missing terminal results count as unknown. Jobs without readable continuity records are absent.
 
-For complete captures, evaluate the repository's procedure-empty-success-returns rule in a temporary view. Only aggregate counts, dates and procedure names enter the review. Restart after replacing transcripts with files of identical size and timestamp.
+Only aggregate counts, dates and procedure names enter the review. Restart after replacing transcripts with files of identical size and timestamp.

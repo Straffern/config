@@ -41,47 +41,7 @@
     (assert (search "due: no observed calls" (getf (third views) :content)))
     (assert (equal (getf (second views) :content) (format nil "- hidden: Example.~%")))))
 
-(let* ((base (make-instance 'knowledge-base :pathname #p"test.sexp"))
-       (source "/source/") (target "/target/"))
-  (dolist (id '("platform-stack-status" "platform-merge-gate" "unrelated"))
-    (knowledge--reduce #p"test.sexp" base
-                       (procedure--definition-record source id "(lambda (&key) 42)" :now 1)))
-  (let ((records (repository-seed-records base source target (first *repository-policies*))))
-    (assert (= 1 (length records)))
-    (assert (equal "platform-stack-status" (getf (rest (first records)) :id)))
-    (knowledge--reduce #p"test.sexp" base (first records))
-    (assert (null (repository-seed-records base source target (first *repository-policies*))))))
-
 (load (merge-pathnames "evaluation.lisp" *load-truename*))
-(assert (null (repository-policy #p"/unrelated/")))
-
-(assert (null (rule-audit (make-instance 'knowledge-base :pathname #p"test.sexp") "/test/")))
-(let ((one '(:premises (("x" "?a")) :conclusion ("y" "?a")))
-      (two '(:premises (("x" "?b")) :conclusion ("y" "?b"))))
-  (assert (equal (rule-shape one) (rule-shape two)))
-  (assert (not (equal (rule-shape one) (rule-shape (list* :guards '((">" "?b" 0)) two))))))
-
-(let* ((base (make-instance 'knowledge-base :pathname #p"test.sexp"))
-       (snapshot (list :base base :workspace "/test/"))
-       (source "(lambda (&key) 42)"))
-  (knowledge--reduce #p"test.sexp" base (procedure--definition-record "/test/" "old" source :now 1))
-  (flet ((allow (id text traces &optional (minimum 2))
-           (review-addition-p (list :kind :procedure :action "define" :id id :source text :evidence traces)
-                              snapshot minimum)))
-    (assert (not (allow "new" "new" '("one" "two") 3)))
-    (assert (allow "old" "revision" '("one")))
-    (assert (not (allow "new" "new" '("one" "one"))))
-    (assert (not (allow "new" source '("one" "two"))))
-    (assert (allow "new" "new" '("one" "two")))))
-
-(let* ((snapshot (list :base (make-instance 'knowledge-base :pathname #p"test.sexp") :workspace "/test/"))
-       (policy '(:rule-minimum-traces 2))
-       (proposal '(:id "new" :kind :rule :action "define" :evidence ("one" "two")
-                   :rule (:premises #(#("missing" "?x")) :conclusion #("out" "?x"))))
-       (retain '(:id "old" :kind :rule :action "retain"))
-       (batch (list proposal retain)))
-  (assert (equal (list retain) (admit-review batch snapshot policy)))
-  (assert (equal batch (admit-review batch snapshot nil))))
 (load (merge-pathnames "probes.lisp" *load-truename*))
 (assert (null (ignore-errors
                 (repository-probe-payload (first *repository-probes*) "test." "owner/repo;exit"))))
@@ -103,12 +63,6 @@
 (assert (eq :empty (review-return (format nil "Values:~%"))))
 (assert (eq :value (review-return (format nil "Values:~%NIL"))))
 (assert (eq :unknown (review-return "Values: ... 100 characters omitted")))
-
-(let ((rows '(("alpha workspace v1" "verification") ("ht.verified workspace v1" nil)
-              ("ht.other workspace v1" "verification"))))
-  (assert (equal (focus-symbolic-rows rows "ht.verified verification" 2)
-                 (list (second rows) (first rows))))
-  (assert (equal (focus-symbolic-rows rows "unrelated" 1) (list (first rows)))))
 
 (let* ((call (lambda (call-id name args)
                (json-encode (json-object "type" "function_call" "namespace" "procedure"
@@ -160,7 +114,8 @@
          (facts (merge-pathnames "facts.sexp" directory)))
     (unwind-protect
          (progn
-           (write-forms facts (list (list :lisp-procedure-defined :workspace workspace :id "example" :source "s")
+           (write-forms facts (list (list :transaction :version 1 :records
+                                          (list (list :lisp-procedure-defined :workspace workspace :id "example" :source "s")))
                                     (list :lisp-procedure-retired :workspace workspace :id "old")))
            (write-forms chunk (list (list :conversation :id "chan" :directory workspace)
                                     (list :provider-item :wire-json old-wire)
@@ -180,39 +135,5 @@
              (assert (= 1 (getf audit :successful-calls)))
              (assert (= 0 (getf audit :failed-calls)))))
       (uiop:delete-directory-tree directory :validate t :if-does-not-exist :ignore))))
-
-(let* ((directory (merge-pathnames (format nil "autolith-knowledge-test-~D/" (get-internal-real-time))
-                                   #p"/tmp/"))
-       (configuration (setinka:make-configuration
-                       :overrides (list :knowledge-mode :active
-                                        :working-directory directory
-                                        :data-root directory)))
-       (original (symbol-function 'seed-repository-workspace))
-       (calls nil))
-  (unwind-protect
-       (progn
-         (setf (symbol-function 'seed-repository-workspace)
-               (lambda (configuration policy source)
-                 (push (list configuration policy source) calls)))
-          (symbolic-knowledge-catalog-context
-           (make-instance 'request-context :configuration configuration
-                                           :conversation nil
-                                           :tool-namespaces (vector "learn" "use")
-                                           :compaction-p nil))
-          (assert (= 1 (length calls)))
-          (symbolic-knowledge-catalog-context
-           (make-instance 'request-context :configuration configuration
-                                           :conversation nil
-                                           :tool-namespaces (vector "learn" "use")
-                                           :compaction-p t))
-          (assert (= 1 (length calls)))
-          (symbolic-knowledge-catalog-context
-           (make-instance 'request-context :configuration configuration
-                                           :conversation nil
-                                           :tool-namespaces #()
-                                           :compaction-p nil))
-          (assert (= 1 (length calls))))
-    (setf (symbol-function 'seed-repository-workspace) original)
-    (uiop:delete-directory-tree directory :validate t :if-does-not-exist :ignore)))
 
 (assert (eq :value (review-return (format nil "Output:~%hello~%Values:~%NIL"))))

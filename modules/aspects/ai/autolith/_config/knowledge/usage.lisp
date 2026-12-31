@@ -113,26 +113,32 @@
                 (incf (getf (gethash id counts) bucket 0))))))))
     counts))
 
-(defun review-return-flags (base workspace stats due)
-  "Run the repository's return rule in a temporary view of this capture only."
-  (let* ((flags (make-hash-table :test 'equal))
-         (prefix (getf (repository-policy workspace) :prefix))
-         (input (concatenate 'string prefix "procedure-ok-return-counts"))
-         (output (concatenate 'string prefix "procedure-empty-success-returns")))
-    (when (and prefix (knowledge-base-schema base input :workspace workspace)
-               (knowledge-base-rule base output :workspace workspace))
-      (let* ((roots (loop for id in due for row = (gethash id stats) for i from 1
-                          when (and row (plusp (first row)) (zerop (fifth row)))
-                            collect (list (format nil "review-~D" i)
-                                          (list input "review" id (first row) (- (first row) (fourth row)))
-                                          :workspace workspace)))
-             (view (annealing--rule-view base workspace (list :time (get-universal-time) :roots roots))))
-        (unless (or (view-incomplete view) (view-errors view))
-          (loop for node being the hash-values of (view-nodes view)
-                for p = (node-proposition node)
-                when (and (consp p) (equal output (first p)) (node-justifications node))
-                  do (setf (gethash (third p) flags) (fourth p))))))
-    flags))
+(defun procedure-terms (text)
+  (remove-duplicates
+   (loop for word in (uiop:split-string (string-downcase text)
+                                        :separator '(#\Space #\Tab #\Newline #\- #\. #\? #\, #\/ #\:))
+         when (and (>= (length word) 2)
+                   (not (member word '("the" "is" "of" "and" "to" "in" "for" "on" "it" "my" "what" "can")
+                                :test #'equal)))
+           collect word)
+   :test #'equal))
+
+(defun procedure-overlap (a b)
+  "Dice similarity of procedure names and docs. Rank review candidates, never retire by score."
+  (let ((size (+ (length a) (length b))))
+    (if (zerop size) 0 (/ (* 2 (length (intersection a b :test #'equal))) size))))
+
+(defun review-signature-terms (entry)
+  (procedure-terms (format nil "~A ~A" (getf entry :id) (or (procedure-documentation entry) ""))))
+
+(defun procedure-neighbors (base workspace &optional (minimum 1/2))
+  (let ((entries (loop for e in (knowledge-base-procedures base workspace)
+                       unless (getf e :retired-p) collect (cons (getf e :id) (review-signature-terms e)))))
+    (sort (loop for (left . others) on entries
+                append (loop for right in others
+                             for score = (procedure-overlap (cdr left) (cdr right))
+                             when (>= score minimum) collect (list score (car left) (car right))))
+          #'> :key #'first)))
 
 (defun review-usage (snapshot)
   (let* ((base (getf snapshot :base)) (workspace (getf snapshot :workspace))
@@ -142,9 +148,7 @@
         (multiple-value-bind (stats missed unreadable calls)
             (review-call-stats (uiop:pathname-directory-pathname (knowledge-base-pathname base)) workspace due)
           (let ((neighbors (procedure-neighbors base workspace 2/5))
-                (jobs (review-job-counts (uiop:pathname-directory-pathname (knowledge-base-pathname base)) calls))
-                (flags (when (zerop (+ missed unreadable))
-                         (review-return-flags base workspace stats due))))
+                (jobs (review-job-counts (uiop:pathname-directory-pathname (knowledge-base-pathname base)) calls)))
           (with-output-to-string (out)
             (format out "Retained calls across versions. OK means tool completion only. Detached job counts are separate outcomes. Unmatched ~D, unreadable chunks ~D.~%" missed unreadable)
             (dolist (id due)
@@ -156,7 +160,7 @@
                              (destructuring-bind (ok failed last empty unknown) (gethash id stats)
                               (multiple-value-bind (s m h day month year) (decode-universal-time last 0)
                                 (declare (ignore s m h))
-                                (format nil "~D OK (~D empty, ~D unknown), ~D failed, last ~D-~2,'0D-~2,'0D UTC~@[; detached jobs ~{~A ~D~^, ~}~]~@[; rule flagged ~D empty returns~]"
-                                        ok empty unknown failed year month day (gethash id jobs) (and flags (gethash id flags)))))
+                                (format nil "~D OK (~D empty, ~D unknown), ~D failed, last ~D-~2,'0D-~2,'0D UTC~@[; detached jobs ~{~A ~D~^, ~}~]"
+                                        ok empty unknown failed year month day (gethash id jobs))))
                             "no observed calls")
                         (subseq related 0 (min 2 (length related))))))))))))

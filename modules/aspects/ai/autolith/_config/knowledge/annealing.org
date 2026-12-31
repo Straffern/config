@@ -1,23 +1,16 @@
-* Workspace admission criteria
+* Workspace review criteria
 
-Use the snapshot and supplementary procedure index instead of requesting
-fact: resources. Treat summaries as leads, not proof of implementation.
-Skip uncertain duplicates rather than overwriting unseen definitions.
-Compare related definitions before adding one. Prefer procedures that perform
-work and return usable results. Keep a checklist only for non-obvious ordering,
-constraints or failure modes supported by evidence. Skip generic advice and
-one-off task summaries. Submit no additions when nothing qualifies.
+Treat the supplementary procedure index as leads, not proof of implementation.
+Compare related definitions before adding one. Skip uncertain duplicates rather
+than overwriting unseen definitions. Prefer procedures that perform work and
+return usable results. Submit no additions when nothing qualifies.
 
-For new procedures, cite separate successful uses from distinct selected traces. Follow the repository evidence threshold.
-Revise an existing procedure when one correction is enough. If evidence shows a
-replacement covers every use of a due procedure, cite it and retire the redundant
-one. Lack of recent calls alone is inconclusive.
-Compare similar candidates against actual definitions and outcomes before recommending replacement. Usage counts span revisions. Investigate failures before treating them as evidence against a procedure.
+Retire a procedure only when a replacement covers every use. Lack of recent calls
+alone is inconclusive. Usage counts span revisions. Investigate failures before
+treating them as evidence against a procedure.
 
-For new rules, cite independent examples and name the decision the deduction changes.
-Identify the source of each input. Defer speculative rules until their inputs exist.
-Reuse visible schemas and include only
-missing predicates. Each argument needs a name and a type. Example of the
+For new rules, name the decision the deduction changes and the source of each
+input. Reuse visible schemas and include only missing predicates. Example of the
 JSON to encode as the rule source string (illustrative, not evidence):
 
 {"predicates":[{"predicate":"build.failed","arguments":[{"name":"target","type":"string"}]},{"predicate":"build.attempted","arguments":[{"name":"target","type":"string"}]}],"premises":[["build.failed","?target"]],"conclusion":["build.attempted","?target"]}
