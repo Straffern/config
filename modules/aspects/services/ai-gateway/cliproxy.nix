@@ -63,6 +63,29 @@ in {
       keys = [{api-key = config.sops.placeholder.opencode_api_key;}];
       models = map (name: {inherit name;}) catalog.${plan};
     };
+    # Model IDs: https://docs.fireworks.ai/nexus/open-models.md
+    fireworks = {
+      name = "fireworks";
+      prefix = "fireworks";
+      base-url = "https://api.fireworks.ai/inference/v1";
+      headers.x-session-affinity = "$CPA-SESSION-ID";
+      keys = [{api-key = config.sops.placeholder.fireworks_api_key;}];
+      models = map (name: {inherit name;}) [
+        "auto"
+        "deepseek-v4p1-flash"
+        "deepseek-v4p1-flash-1017"
+        "deepseek-v4p1-flash-1214"
+        "ember-1"
+        "glm-5p3"
+        "glm-5p3-flash"
+        "kimi-k3"
+        "kimi-k3p1-pro"
+        "minimax-m3"
+        "minimax-m3p1-flash"
+        "minimax-m4"
+        "muse-spark-open"
+      ];
+    };
     # Stable server id: CLIProxyAPI keys its persisted state by it, so it must not change per deploy.
     serverId = let
       hash = builtins.hashString "sha256" "cliproxy-server:${config.networking.hostName}";
@@ -79,6 +102,7 @@ in {
       };
 
       sops.secrets.opencode_api_key.sopsFile = inputs.self + "/secrets/${config.networking.hostName}/opencode.yaml";
+      sops.secrets.fireworks_api_key.sopsFile = inputs.self + "/secrets/${config.networking.hostName}/fireworks.yaml";
       sops.templates."cliproxy-config" = {
         owner = unitUser;
         restartUnits = ["cliproxyapi.service"];
@@ -109,7 +133,7 @@ in {
             strategy: "round-robin"
             force-model-prefix: true
           api-keys:
-            openai-compatibility: ${builtins.toJSON [(opencode "go" "/go") (opencode "zen" "")]}
+            openai-compatibility: ${builtins.toJSON [(opencode "go" "/go") (opencode "zen" "") fireworks]}
           plugins:
             enabled: true
             dir: "${plugin}/lib"
