@@ -1,5 +1,6 @@
 Source: https://github.com/backnotprop/pstack
 Rev: d15665c4fc8429eb8d2a365e9f669aad5217ec65
+Local changes to keep when updating: ketchup (decision IDs)
 MIT License
 
 Copyright (c) 2026 Lauren Tan
