@@ -8,18 +8,6 @@
 
 (setf (config :prompt-cache-ttl) :1h)
 
-;; Autolith 0.79.1 validates model changes against the outgoing provider.
-;; Use the model command's paired validation for adjustable model settings.
-(sb-int:unencapsulate 'application-apply-setting 'model-provider-switch)
-(sb-int:encapsulate
- 'application-apply-setting 'model-provider-switch
- (lambda (next application name value)
-   (if (and (eq name :model) (stringp value)
-            (application--setting-adjustable-p
-             (configuration-setting (application-configuration application) :model)))
-       (progn (application-set-model application value) nil)
-       (funcall next application name value))))
-
 (handler-case
     (load (or (probe-file (merge-pathnames "knowledge/init.lisp" *load-truename*))
               (uiop:xdg-config-home "autolith/knowledge/init.lisp")))
@@ -31,7 +19,7 @@
               (zerop (length (request-context-tool-namespaces request))))
     (make-context-contribution
      :identifier "octen-web-search"
-     :instruction "Use Octen MCP for all web searches. If its search tool is not exposed yet, activate it through mcp.search with query \"search\" and use Octen's search tool. For a known URL, use Octen extract or web_extra.gist. Octen's index can lag behind the web: for the current release or tag of a known repository, query the source directly (gh release view -R OWNER/REPO, or https://api.github.com/repos/OWNER/REPO/releases/latest) instead of trusting search results, and never call the top indexed hit the latest."
+      :instruction "Use Octen MCP for all web searches. Find its tools with `learn`, namespace mcp.octen, and call them with `use`. For a known URL, use Octen extract or web_extra.gist. Octen's index can lag behind the web: for the current release or tag of a known repository, query the source directly (gh release view -R OWNER/REPO, or https://api.github.com/repos/OWNER/REPO/releases/latest) instead of trusting search results, and never call the top indexed hit the latest."
      :priority 30
      :lifetime :while-relevant)))
 
